@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Aula 10 — MVC | Programação Web Back-end</title>
+<link rel="stylesheet" href="deck/deck.css?v=2">
+<link rel="stylesheet" href="deck/comum.css?v=1">
+<link rel="stylesheet" href="deck/crud.css?v=1">
+<style>
+  /* bagunça */
+  #baguna .arq { left:96px; top:270px; width:760px; height:560px; background:#1E1F22; border-radius:20px; padding:20px 24px; box-sizing:border-box; overflow:hidden; box-shadow:var(--sombra); font:600 14px/1.45 var(--mono); color:#E8E8E8; white-space:pre }
+  #baguna .arq .t { display:block; border-radius:6px; transition:.4s; padding:0 6px }
+  #baguna .arq.cor .t[data-c="c"] { background:rgba(255,201,120,.25) } #baguna .arq.cor .t[data-c="m"] { background:rgba(159,227,168,.22) } #baguna .arq.cor .t[data-c="v"] { background:rgba(143,211,255,.22) }
+  #baguna .lado { left:900px; top:270px; width:604px; display:grid; gap:16px }
+  #baguna .lado .btn { justify-self:start }
+  /* MVC */
+  #mvc .tres { left:96px; top:270px; width:1408px; display:grid; grid-template-columns:repeat(3,1fr); gap:22px }
+  .cam { background:var(--branco); border-radius:22px; box-shadow:var(--sombra); padding:24px; box-sizing:border-box; border-top:10px solid var(--c); cursor:pointer; transition:.3s var(--mola); min-height:470px }
+  .cam:hover { transform:translateY(-4px) } .cam.on { outline:4px solid var(--c) }
+  .cam h3 { font:400 52px/1 var(--tit); margin:0; color:var(--c) } .cam .em { font-size:52px } .cam .q { font:700 22px var(--txt); margin:8px 0 12px }
+  .cam ol { margin:0; padding-left:26px; font:500 21px/1.45 var(--txt) } .cam li { opacity:.25; transition:.3s } .cam li.vi { opacity:1 }
+  .cam .ana { margin-top:14px; font:600 20px/1.4 var(--txt); background:#F6F6F3; border-radius:12px; padding:10px 14px }
+  /* jogo arquivos */
+  #jogo .peca { left:96px; top:280px; width:1408px; min-height:200px; background:#1E1F22; color:#E8E8E8; border-radius:22px; padding:24px 30px; box-sizing:border-box; font:600 22px/1.5 var(--mono); white-space:pre; box-shadow:var(--sombra) }
+  #jogo .peca small { display:block; font:700 16px var(--txt); color:#C9CCC5; margin-bottom:6px }
+  #jogo .ops { left:96px; top:530px; width:1408px; display:grid; grid-template-columns:repeat(4,1fr); gap:16px }
+  #jogo .ops button { all:unset; cursor:pointer; text-align:center; padding:20px 0; border-radius:18px; font:800 28px var(--mono); background:var(--branco); box-shadow:var(--sombra); border:4px solid transparent; transition:.2s var(--mola) }
+  #jogo .ops button small { display:block; font:700 16px var(--txt); color:var(--tinta2) }
+  #jogo .ops button.x { border-color:var(--acento); opacity:.5 } #jogo .ops button.ok { border-color:#128A4A; background:#E3F5EA }
+  #jogo .fb2 { left:96px; top:680px; width:1408px; font:600 28px/1.4 var(--txt) }
+  /* árvore */
+  #arvore .tree { left:96px; top:280px; width:560px; background:var(--branco); border-radius:22px; box-shadow:var(--sombra); padding:26px 30px; box-sizing:border-box; font:700 26px/2 var(--mono) }
+  #arvore .tree div { cursor:pointer; border-radius:10px; padding:0 10px; transition:.2s } #arvore .tree div:hover { background:#F6F6F3 } #arvore .tree div.on { background:#FFF1DC }
+  #arvore .tree .tg { font:800 15px var(--txt); color:#fff; background:var(--c); border-radius:6px; padding:2px 8px; margin-left:8px; vertical-align:middle }
+  #arvore .info { left:700px; top:280px; width:804px; min-height:460px; background:#1E1F22; color:#E8E8E8; border-radius:22px; padding:28px; box-sizing:border-box; font:500 26px/1.5 var(--txt) }
+  #arvore .info h3 { font:400 46px/1 var(--tit); color:#FFC978; margin:0 0 14px } #arvore .info code { font:700 22px var(--mono); color:#9FE3A8 }
+  /* import */
+  #imp .a1, #imp .a2 { top:300px; width:600px; background:#1E1F22; color:#E8E8E8; border-radius:20px; padding:22px; box-sizing:border-box; font:600 20px/1.7 var(--mono); white-space:pre; box-shadow:var(--sombra) }
+  #imp .a1 { left:96px } #imp .a2 { left:904px }
+  #imp .a1 h4, #imp .a2 h4 { margin:0 0 8px; font:800 18px var(--mono); color:#C9CCC5 }
+  #imp .ln2 { display:block; border-radius:6px; padding:0 6px; transition:.3s } #imp .ln2.on { background:#FFC978; color:#1E1F22 }
+  #imp .seta { left:720px; top:420px; width:160px; text-align:center; font:800 70px var(--txt); color:var(--acento); transition:.4s }
+  #imp .ex { left:96px; top:660px; width:1408px; font:600 27px/1.4 var(--txt) }
+  #imp .bt { left:96px; top:770px; display:flex; gap:12px }
+  /* prós e contras */
+  #pros .cx2 { left:96px; top:280px; width:1408px; display:grid; grid-template-columns:1fr 1fr; gap:24px }
+  #pros .col h3 { font:400 44px/1 var(--tit); margin:0 0 14px; color:var(--c) }
+  .vira { background:var(--branco); border-radius:16px; box-shadow:var(--sombra); padding:16px 20px; margin-bottom:12px; cursor:pointer; font:800 24px var(--txt); transition:.3s }
+  .vira p { display:none; margin:8px 0 0; font:500 21px/1.4 var(--txt) } .vira.on p { display:block } .vira.on { background:#FFF8EC }
+  #pratica .foto { left:980px; top:280px; width:524px; height:393px }
+  #pratica .passos { left:96px; top:280px; width:840px; display:grid; gap:12px }
+  #pratica .passos .item { padding:12px 20px } #pratica .passos .item .bola { width:50px; height:50px; font-size:24px }
+</style>
+</head>
+<body data-titulo="Programação Web Back-end · Aula 10" data-tema="papel">
+<div id="stage">
+
+  <section class="slide liso" id="capa" data-nome="Capa" data-sem-hud>
+    <img class="bg-img" src="img/capa.png" alt="" onerror="this.remove()">
+    <div class="veu"></div>
+    <div class="olho en" style="--d:100">// AULA 10 · MVC</div>
+    <h1 class="mega"><span class="en" style="--d:200" data-scr>ORGANIZANDO</span><span class="en destaque" style="--d:380">A BIBLIOTECA</span></h1>
+    <p class="sub en" style="--d:600">Cada coisa no seu arquivo: <b>config</b>, <b>models</b>, <b>view</b> e <b>main</b>.</p>
+    <div class="term en term-cursor" style="--d:800">&gt; prof.ª Lais Ribeiro Sinatra · DEV CODE</div>
+  </section>
+
+  <section class="slide quizslide" id="revisao" data-nome="Revisão">
+    <span class="qtag en">// LEMBRA DA AULA 09?</span>
+    <div class="qpergunta en" style="--d:100">Na aula 9, onde ficou <span class="destaque">todo</span><br>o código da API?</div>
+    <div class="quiz en" style="--d:250" data-certa="0" data-explica="#rvE">
+      <button class="op"><span class="l">A</span>Tudo no main.py</button>
+      <button class="op"><span class="l">B</span>Em 4 arquivos</button>
+      <button class="op"><span class="l">C</span>No banco de dados</button>
+    </div>
+    <div class="explica" id="rvE">Isso! E com POST, PUT e DELETE ele vai ficar <b>enorme</b>. Antes disso, vamos <b>organizar</b> com MVC. 🗂️</div>
+  </section>
+
+  <section class="slide" id="roteiro" data-nome="Roteiro">
+    <header class="cab"><span class="cod">// 03 · roteiro</span><h2 class="tit enx">O plano de hoje</h2></header>
+    <div class="grade4" style="left:96px;top:320px;width:1408px">
+      <div class="card canto pop" style="--d:100"><div class="icw" data-ic="pasta"></div><h3>MVC</h3><p>Model, View, Controller.</p></div>
+      <div class="card canto pop" style="--d:250"><div class="icw" data-ic="codigo"></div><h3>4 arquivos</h3><p>config, main, models, view.</p></div>
+      <div class="card canto pop" style="--d:400"><div class="icw" data-ic="repete"></div><h3>import</h3><p>Como eles se conversam.</p></div>
+      <div class="card canto pop" style="--d:550"><div class="icw" data-ic="foguete"></div><h3>Pronto para crescer</h3><p>POST, PUT e DELETE no view.py.</p></div>
+    </div>
+    <div class="chip en" style="position:absolute;left:96px;top:760px;--d:700">⌨️ os 4 arquivos digitados · 🎮 jogo "onde fica esse código?" · 🧩 sem classes, só funções</div>
+  </section>
+
+  <section class="slide" id="baguna" data-nome="A bagunça">
+    <header class="cab"><span class="cod">// 04 · um arquivo só</span><h2 class="tit enx">O main.py vai virar uma bagunça</h2></header>
+    <pre class="arq en" id="bA" style="--d:150"></pre>
+    <div class="lado" data-sem-clique>
+      <div class="item"><div class="bola" style="background:#FBE4E5">😵</div><div><b>Mais de 100 linhas</b><span>Quando entrarem POST, PUT e DELETE: tudo junto num arquivo.</span></div></div>
+      <div class="item"><div class="bola" style="background:#FFF1DC">🔍</div><div><b>Difícil achar as coisas</b><span>Onde está a senha do banco? E a rota PUT?</span></div></div>
+      <button class="btn" id="bGo">🎨 pintar cada tipo de código</button>
+      <div class="item" id="bLeg" style="visibility:hidden"><div class="bola" style="background:#FFF8EC">💡</div><div><b>São coisas diferentes!</b><span>🟡 configuração · 🟢 dados (model) · 🔵 rotas (view)</span></div></div>
+    </div>
+  </section>
+
+  <section class="slide" id="mvc" data-nome="O que é MVC">
+    <header class="cab"><span class="cod">// 05 · model · view · controller</span><h2 class="tit enx">As 3 camadas</h2></header>
+    <div class="tres" data-sem-clique>
+      <div class="cam" style="--c:#128A4A" data-k="0"><div class="em">🗄️</div><h3>Model</h3><div class="q">Cuida dos <b>dados</b>.</div><ol><li>Recebe dados do Controller</li><li>Aplica regras e validações</li><li>Salva ou busca no banco</li><li>Avisa a View que mudou</li></ol><div class="ana">🍳 a <b>cozinha</b> do restaurante</div></div>
+      <div class="cam" style="--c:#2F6FB5" data-k="1"><div class="em">🖥️</div><h3>View</h3><div class="q">Cuida do que <b>aparece</b>.</div><ol><li>Recebe dados do Model</li><li>Formata para mostrar</li><li>Desenha a interface</li><li>Captura as ações do usuário</li></ol><div class="ana">🍽️ o <b>prato</b> que chega na mesa</div></div>
+      <div class="cam" style="--c:#C26A00" data-k="2"><div class="em">🎛️</div><h3>Controller</h3><div class="q">Cuida das <b>decisões</b>.</div><ol><li>Recebe a ação do usuário</li><li>Decide como responder</li><li>Manda o Model atualizar</li><li>Manda a View se atualizar</li></ol><div class="ana">🧑‍🍳 o <b>garçom</b> que leva o pedido</div></div>
+    </div>
+  </section>
+
+  <section class="slide liso" id="impacto" data-nome="Impacto" data-sem-hud>
+    <h1 class="mega"><span class="en">Cada coisa</span><br><span class="en destaque" style="--d:200">no seu lugar.</span></h1>
+    <p class="sub en" style="--d:600">No nosso projeto Flask: <b>config.py</b> · <b>main.py</b> · <b>models.py</b> · <b>view.py</b> 📁</p>
+  </section>
+
+  <section class="slide" id="arvore" data-nome="As pastas">
+    <header class="cab"><span class="cod">// 07 · estrutura do projeto</span><h2 class="tit enx">Clique em cada arquivo</h2></header>
+    <div class="tree en" data-sem-clique style="--d:150">
+      <div>📁 biblioteca/</div>
+      <div data-f="0">&nbsp;&nbsp;⚙️ config.py<span class="tg" style="--c:#C26A00">config</span></div>
+      <div data-f="1">&nbsp;&nbsp;🚀 main.py<span class="tg" style="--c:#1E1F22">liga</span></div>
+      <div data-f="2">&nbsp;&nbsp;🗄️ models.py<span class="tg" style="--c:#128A4A">M</span></div>
+      <div data-f="3">&nbsp;&nbsp;🛣️ view.py<span class="tg" style="--c:#2F6FB5">rotas</span></div>
+    </div>
+    <div class="info" id="aI"></div>
+  </section>
+
+  <section class="slide dg" id="cfg" data-nome="config.py" data-ed="⚙️ config.py">
+    <header class="cab"><span class="cod">// 08 · config.py</span><h2 class="tit enx">Só as configurações</h2></header>
+  </section>
+
+  <section class="slide dg" id="main" data-nome="main.py" data-ed="🚀 main.py">
+    <header class="cab"><span class="cod">// 09 · main.py</span><h2 class="tit enx">Liga o Flask e o banco</h2></header>
+  </section>
+
+  <section class="slide dg" id="mdl" data-nome="models.py" data-ed="🗄️ models.py">
+    <header class="cab"><span class="cod">// 10 · models.py</span><h2 class="tit enx">A parte que fala com o banco</h2></header>
+  </section>
+
+  <section class="slide dg" id="vw" data-nome="view.py" data-ed="🛣️ view.py">
+    <header class="cab"><span class="cod">// 11 · view.py</span><h2 class="tit enx">As rotas da API</h2></header>
+  </section>
+
+  <section class="slide" id="imp" data-nome="Como se conversam">
+    <header class="cab"><span class="cod">// 12 · import</span><h2 class="tit enx">Como os arquivos se conversam</h2></header>
+    <div class="a1 en" style="--d:100"><h4>🚀 main.py</h4><span class="ln2" data-l="0">app = Flask(__name__)</span><span class="ln2" data-l="1">app.config.from_pyfile('config.py')</span><span class="ln2" data-l="2">con = fdb.connect(...)</span><span class="ln2" data-l="3">from view import *</span><span class="ln2" data-l="6">app.run(host='0.0.0.0', port=5000)</span></div>
+    <div class="seta" id="iS">→</div>
+    <div class="a2 en" style="--d:200"><h4>🛣️ view.py</h4><span class="ln2" data-l="4">from main import app, con</span><span class="ln2" data-l="5">@app.route('/livro', methods=['GET'])
+def livro(): ...
+@app.route('/livros', methods=['POST'])
+...</span></div>
+    <div class="ex" id="iE"></div>
+    <div class="bt" data-sem-clique><button class="btn sec" id="iA">◀</button><button class="btn" id="iB">▶ próximo passo</button></div>
+  </section>
+
+  <section class="slide" id="jogo" data-nome="Onde fica?">
+    <header class="cab"><span class="cod">// 13 · jogo</span><h2 class="tit enx">Onde fica esse código?</h2></header>
+    <pre class="peca" id="jP"></pre>
+    <div class="ops" data-sem-clique><button data-a="config">config.py<small>configurações</small></button><button data-a="main">main.py<small>liga tudo</small></button><button data-a="models">models.py<small>dados</small></button><button data-a="view">view.py<small>rotas</small></button></div>
+    <div class="fb2" id="jF"></div>
+  </section>
+
+  <section class="slide" id="pros" data-nome="Prós e contras">
+    <header class="cab"><span class="cod">// 14 · vale a pena?</span><h2 class="tit enx">Vantagens e desvantagens</h2></header>
+    <div class="cx2" data-sem-clique>
+      <div class="col" style="--c:#128A4A"><h3>👍 Vantagens</h3>
+        <div class="vira">♻️ Reutilização de código<p>Cada parte é independente e pode ser usada de novo.</p></div>
+        <div class="vira">🔧 Manutenção fácil<p>Senha do banco mudou? Só mexe no config.py.</p></div>
+        <div class="vira">🧪 Testabilidade<p>Dá para testar cada camada separada.</p></div></div>
+      <div class="col" style="--c:#D7141D"><h3>👎 Desvantagens</h3>
+        <div class="vira">🧩 Complexidade inicial<p>Mais arquivos para começar um projeto pequeno.</p></div>
+        <div class="vira">📚 Curva de aprendizado<p>Leva um tempo para se acostumar.</p></div>
+        <div class="vira">🔗 Acoplamento<p>Se as camadas dependem demais umas das outras, mexer em uma afeta a outra.</p></div></div>
+    </div>
+  </section>
+
+  <section class="slide quizslide" id="quiz2" data-nome="Quiz">
+    <span class="qtag en">// QUIZ</span>
+    <div class="qpergunta en" style="--d:100">A senha do banco mudou.<br>Qual arquivo você <span class="destaque">abre</span>?</div>
+    <div class="quiz en" style="--d:250" data-certa="0" data-explica="#q2E">
+      <button class="op"><span class="l">A</span>config.py</button>
+      <button class="op"><span class="l">B</span>view.py</button>
+      <button class="op"><span class="l">C</span>models.py</button>
+    </div>
+    <div class="explica" id="q2E">Isso! Configurações ficam todas no <b>config.py</b>. É só lá que você mexe. ⚙️</div>
+  </section>
+
+  <section class="slide" id="pratica" data-nome="Mão na massa">
+    <header class="cab"><span class="cod">// 16 · mão na massa</span><h2 class="tit enx">Organize a sua biblioteca</h2></header>
+    <div class="passos">
+      <div class="item" data-s="1"><div class="bola" style="background:#FBE4E5">1</div><div><b>config.py</b><span>Tire as configurações do main.py e coloque aqui.</span></div></div>
+      <div class="item" data-s="2"><div class="bola" style="background:#E0F3F4">2</div><div><b>main.py</b><span><code>app.config.from_pyfile('config.py')</code> e <code>from view import *</code>.</span></div></div>
+      <div class="item" data-s="3"><div class="bola" style="background:#FFF1DC">3</div><div><b>models.py</b><span>A função <code>listar_livros()</code> com o SELECT.</span></div></div>
+      <div class="item" data-s="4"><div class="bola" style="background:#EEE">4</div><div><b>view.py</b><span>A rota GET chamando <code>listar_livros()</code>. Teste no Postman!</span></div></div>
+      <div class="item" data-s="5"><div class="bola" style="background:#E3F5EA">⭐</div><div><b>Desafio</b><span>Crie no models.py uma função <code>contar_livros()</code> com <code>SELECT COUNT(*)</code>.</span></div></div>
+    </div>
+    <figure class="foto zoom" style="margin:0;--d:200"><img src="img/formatura.png" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"></figure>
+  </section>
+
+  <section class="slide" id="final" data-nome="Quiz final">
+    <span class="qtag">// QUIZ FINAL · <span id="fN">1</span>/5</span>
+    <div class="barra-prog"><i id="fBar"></i></div>
+    <div class="qpergunta" id="fP"></div>
+    <div class="quiz" id="fQ" data-sem-clique></div>
+    <div class="rodape" data-sem-clique><div class="pts">Pontos: <b id="fPts">0</b></div><button class="btn sec" id="fProx" style="visibility:hidden">Próxima →</button></div>
+    <div class="resultado" id="fRes"><div class="mega destaque" id="fNota">5/5</div><p id="fMsg"></p><button class="btn" id="fDe" data-sem-clique>↺ Jogar de novo</button></div>
+  </section>
+
+  <section class="slide liso" id="fim" data-nome="Fim" data-sem-hud>
+    <h1 class="mega"><span class="en">A biblioteca</span><br><span class="en destaque" style="--d:200" data-digita="está organizada!" data-atraso="600"></span></h1>
+    <p class="sub en" style="--d:900">Próxima aula: <b>POST</b> — cadastrar livros pela API, já no view.py. ➕</p>
+  </section>
+
+</div>
+<script src="deck/crud.js?v=1"></script>
+<script>document.querySelectorAll("[data-ed]").forEach(s => s.insertAdjacentHTML("beforeend", editor(s.dataset.ed)));</script>
+<script src="deck/deck.js?v=2"></script>
+<script src="deck/comum.js?v=1"></script>
+<script>
+  digita("cfg", "py", [
+    ["SECRET_KEY = 'your_secret_key'  # Chave secreta para criptografia\nDEBUG = True\n\n", "Chave e modo debug", "Configurações gerais do Flask. Antes ficavam espalhadas no main.py."],
+    ["# Configurações do banco de dados Firebird\nDB_HOST = 'localhost'\nDB_NAME = r'C:\\banco\\LIVRO.FDB'\nDB_USER = 'sysdba'\nDB_PASSWORD = 'sysdba'\n", "O banco", "Tudo do banco num lugar só. Mudou o caminho ou a senha? É <b>só aqui</b>. 🎯"]
+  ]);
+
+  digita("main", "py", [
+    ["from flask import Flask\nimport fdb\n\napp = Flask(__name__)\napp.config.from_pyfile('config.py')\n\n", "Criar o app", "<code>from_pyfile('config.py')</code> carrega as configurações do arquivo config.py."],
+    ["# Configurações do banco de dados\nhost = app.config['DB_HOST']\ndatabase = app.config['DB_NAME']\nuser = app.config['DB_USER']\npassword = app.config['DB_PASSWORD']\n\n", "Ler as configurações", "<code>app.config['DB_HOST']</code> pega o valor que está no config.py."],
+    ["# Conexão com o banco de dados\ntry:\n    con = fdb.connect(host=host, database=database, user=user, password=password)\n    print(\"Conexão estabelecida com sucesso!\")\nexcept Exception as e:\n    print(f\"Erro ao conectar ao banco de dados: {e}\")\n\n", "Conectar", "Com <b>try/except</b>: se o banco não abrir, aparece o erro no terminal."],
+    ["from view import *\n\n", "Trazer as rotas", "Importa todas as rotas do <b>view.py</b>. Sem isso, o Flask não conhece nenhuma rota!"],
+    ["if __name__ == '__main__':\n    app.run(host='0.0.0.0', port=5000)\n", "Ligar", "<code>host='0.0.0.0'</code> deixa outros aparelhos da mesma rede (o celular, por exemplo) acessarem a API."]
+  ]);
+
+  digita("mdl", "py", [
+    ["from main import con  # a conexão criada no main.py\n\n", "A conexão", "O Model é a parte que <b>conversa com o banco</b>. Por isso ele pega a <code>con</code> do main.py."],
+    ["def listar_livros():\n    cur = con.cursor()\n    cur.execute(\"SELECT id_livro, titulo, autor, ano_publicacao FROM livros\")\n    livros = cur.fetchall()\n    cur.close()\n\n", "Uma função", "Uma <b>função</b> comum (<code>def</code>), sem classe: faz o SELECT e pega os livros."],
+    ["    livros_dic = []\n    for livro in livros:\n        livros_dic.append({\n            'id_livro': livro[0],\n            'titulo': livro[1],\n            'autor': livro[2],\n            'ano_publicacao': livro[3]\n        })\n    return livros_dic\n", "Devolve a lista", "Transforma as tuplas em dicionários (aula 9) e <b>devolve</b> com <code>return</code>. Quem chamar recebe a lista pronta. 🎉"]
+  ]);
+
+  digita("vw", "py", [
+    ["from flask import Flask, jsonify, request\nfrom main import app, con  # Importando o app e a conexão do banco do main.py\nfrom models import listar_livros  # a função do Model\n\n", "Imports", "O view.py pega o <code>app</code> do main.py e a função <code>listar_livros</code> do models.py."],
+    ["@app.route('/livro', methods=['GET'])\ndef livro():\n    try:\n        livros_dic = listar_livros()  # o Model busca no banco\n", "GET bem curtinho", "A rota não faz SQL: ela <b>pede</b> os livros para o Model."],
+    ["        return jsonify(mensagem='Lista de Livros', livros=livros_dic)\n\n    except Exception as e:\n        return jsonify(mensagem=f\"Erro ao consultar o banco de dados: {e}\"), 500\n", "Responder", "Devolve o JSON. Se o banco der erro, <b>500</b>. Nas próximas aulas, POST, PUT e DELETE entram aqui no view.py. 🎉"]
+  ]);
+
+  // ===== bagunça =====
+  (() => {
+    const L = [["c", "from flask import Flask, jsonify, request\nimport fdb\napp = Flask(__name__)\nhost = 'localhost'\ndatabase = r'C:\\banco\\livro.FDB'\nuser = 'sysdba'\npassword = 'sysdba'\ncon = fdb.connect(...)"], ["v", "@app.route('/livros', methods=['GET'])\ndef livro(): ...  # 15 linhas"], ["m", "    cur.execute(\"SELECT ... FROM livros\")\n    livros_dic.append({'id_livro': ..., 'titulo': ...})"], ["v", "@app.route('/livros', methods=['POST'])\ndef criar_livro(): ...  # 20 linhas"], ["m", "    cursor.execute(\"INSERT INTO livros ...\")"], ["v", "@app.route('/livros/<int:id>', methods=['PUT'])\ndef editar_livro(id): ...  # 25 linhas"], ["m", "    cursor.execute(\"UPDATE livros SET ...\")"], ["v", "@app.route('/livros/<int:id>', methods=['DELETE'])\ndef deletar_livro(id): ...  # 15 linhas"], ["m", "    cursor.execute(\"DELETE FROM livros ...\")"], ["c", "if __name__ == '__main__':\n    app.run(debug=True)"]];
+    $("bA").innerHTML = "# main.py com o CRUD inteiro (109 linhas…)\n" + L.map(([c, t]) => `<span class="t" data-c="${c}">${esc(t)}</span>`).join("");
+    $("bGo").onclick = e => { e.stopPropagation(); $("bA").classList.add("cor"); $("bLeg").style.visibility = "visible"; };
+    Deck.on("baguna", { entra() { $("bA").classList.remove("cor"); $("bLeg").style.visibility = "hidden"; } });
+  })();
+
+  // ===== MVC =====
+  (() => {
+    const cams = document.querySelectorAll("#mvc .cam");
+    cams.forEach(c => c.onclick = e => {
+      e.stopPropagation(); const lis = c.querySelectorAll("li"), n = c.querySelectorAll("li.vi").length;
+      cams.forEach(x => x.classList.toggle("on", x === c));
+      if (n < lis.length) lis[n].classList.add("vi"); else lis.forEach(l => l.classList.remove("vi"));
+      if (n === lis.length - 1) confete(...centro(c));
+    });
+    Deck.on("mvc", { entra() { document.querySelectorAll("#mvc li").forEach(l => l.classList.remove("vi")); cams.forEach(x => x.classList.remove("on")); } });
+  })();
+
+  // ===== árvore =====
+  (() => {
+    const I = [["config.py", "As <b>configurações</b>: chave secreta e dados do banco.<br><br><code>DB_HOST = 'localhost'</code><br><code>DB_PASSWORD = 'sysdba'</code>"], ["main.py", "O arquivo que <b>liga tudo</b>: cria o app, conecta no banco, importa as rotas e roda o servidor.<br><br><code>from view import *</code><br><code>app.run(host='0.0.0.0', port=5000)</code>"], ["models.py", "O <b>Model</b>: as funções que <b>conversam com o banco</b>.<br><br><code>def listar_livros():</code><br>faz o SELECT e devolve a lista de livros."], ["view.py", "As <b>rotas da API</b>: GET, POST, PUT e DELETE.<br><br>💡 Na API, o view.py faz o papel de View + Controller: recebe o pedido, decide e devolve o JSON."]];
+    const ds = document.querySelectorAll("#arvore [data-f]");
+    const mostra = k => { ds.forEach(d => d.classList.toggle("on", +d.dataset.f === k)); $("aI").innerHTML = k < 0 ? "<h3>👈 clique num arquivo</h3>Veja o que fica dentro de cada um." : `<h3>${I[k][0]}</h3>${I[k][1]}`; if (k >= 0) $("aI").animate([{ opacity: .3 }, { opacity: 1 }], { duration: 300 }); };
+    ds.forEach(d => d.onclick = e => { e.stopPropagation(); mostra(+d.dataset.f); });
+    Deck.on("arvore", { entra() { mostra(-1); } });
+  })();
+
+  // ===== import =====
+  (() => {
+    const P = [[0, "O <b>main.py</b> cria o app Flask."], [1, "Carrega as configurações do <b>config.py</b>."], [2, "Conecta no Firebird: nasce a <b>con</b>."], [3, "<b>from view import *</b>: vai buscar as rotas no view.py →"], [4, "O <b>view.py</b> pega o <b>app</b> e a <b>con</b> que o main.py criou."], [5, "Com o <b>app</b>, ele cria as rotas <code>@app.route</code>."], [6, "De volta ao main.py: <b>app.run</b> liga o servidor com todas as rotas. 🎉"]];
+    let i = -1;
+    const mostra = () => {
+      document.querySelectorAll("#imp .ln2").forEach(l => l.classList.toggle("on", i >= 0 && +l.dataset.l === P[i][0]));
+      $("iS").textContent = i >= 4 && i <= 5 ? "←" : "→"; $("iS").style.opacity = i === 3 || i === 4 ? 1 : .25;
+      $("iE").innerHTML = i < 0 ? "Clique em ▶ e siga o caminho do código. 🚶" : `<b>${i + 1}.</b> ${P[i][1]}`;
+      if (i === P.length - 1) confete(...centro($("iE")));
+    };
+    $("iB").onclick = e => { e.stopPropagation(); i = i >= P.length - 1 ? -1 : i + 1; mostra(); };
+    $("iA").onclick = e => { e.stopPropagation(); if (i > -1) { i--; mostra(); } };
+    Deck.on("imp", { entra() { i = -1; mostra(); } });
+  })();
+
+  // ===== jogo =====
+  (() => {
+    const R = [["DB_PASSWORD = 'sysdba'", "config", "Configuração do banco vai no <b>config.py</b>."], ["@app.route('/livros', methods=['POST'])\ndef criar_livro():", "view", "Rota é no <b>view.py</b>."], ["def listar_livros():\n    cur.execute(\"SELECT id_livro, titulo, autor, ano_publicacao FROM livros\")", "models", "Função que fala com o banco: <b>models.py</b>."], ["from view import *\napp.run(host='0.0.0.0', port=5000)", "main", "Quem liga tudo é o <b>main.py</b>."], ["return jsonify({\"error\": \"Livro não encontrado\"}), 404", "view", "Resposta da rota: <b>view.py</b>."], ["SECRET_KEY = 'your_secret_key'", "config", "Chave secreta: <b>config.py</b>."]];
+    let i = 0, ac = 0, errou = false, trava = false;
+    const bts = document.querySelectorAll("#jogo .ops button");
+    const mostra = () => {
+      trava = false; errou = false; bts.forEach(b => b.className = "");
+      if (i >= R.length) { $("jP").innerHTML = `<small>resultado</small>🏆 ${ac}/${R.length} de primeira!`; $("jF").innerHTML = "Você já sabe organizar um projeto em MVC."; confete(...centro($("jP"))); return; }
+      $("jP").innerHTML = `<small>código ${i + 1}/${R.length}</small>${esc(R[i][0])}`; $("jF").innerHTML = "";
+    };
+    bts.forEach(b => b.onclick = e => {
+      e.stopPropagation(); if (trava || i >= R.length) return;
+      if (b.dataset.a === R[i][1]) { trava = true; if (!errou) ac++; b.className = "ok"; $("jF").innerHTML = "✅ " + R[i][2]; confete(...centro(b)); i++; setTimeout(mostra, 1600); }
+      else { errou = true; b.className = "x"; $("jF").innerHTML = "❌ Pense: é configuração, rota, dado ou o que liga tudo?"; }
+    });
+    Deck.on("jogo", { entra() { i = 0; ac = 0; mostra(); } });
+  })();
+
+  // ===== prós e contras =====
+  document.querySelectorAll("#pros .vira").forEach(v => v.onclick = e => { e.stopPropagation(); v.classList.toggle("on"); });
+  Deck.on("pros", { entra() { document.querySelectorAll("#pros .vira").forEach(v => v.classList.remove("on")); } });
+
+  quizFinal([
+    ["O que significa MVC?", ["Model, View, Controller", "Main, View, Config", "Model, Value, Code", "Menu, Vídeo, Cor"], 0],
+    ["Onde ficam os dados de conexão do banco?", ["view.py", "config.py", "models.py", "styles.css"], 1],
+    ["Qual linha faz o main.py conhecer as rotas?", ["import fdb", "from view import *", "app.run()", "class Livro:"], 1],
+    ["O view.py pega o app e a con de onde?", ["Do config.py", "Do models.py", "Do main.py", "Do Postman"], 2],
+    ["Onde fica a função listar_livros(), que faz o SELECT?", ["config.py", "main.py", "models.py", "view.py"], 2]
+  ], "Perfeito! Você organizou a biblioteca em MVC 🎓");
+</script>
+</body>
+</html>
