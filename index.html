@@ -4,55 +4,118 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Aula 10 — MVC | Programação Web Back-end</title>
+<title>Aula 10 — API com JSON · GET | Programação Web Back-end</title>
 <link rel="stylesheet" href="deck/deck.css?v=2">
 <link rel="stylesheet" href="deck/comum.css?v=2">
 <link rel="stylesheet" href="deck/crud.css?v=2">
+<link rel="stylesheet" href="deck/api.css?v=2">
 <style>
-  /* bagunça */
-  #baguna .arq { left:96px; top:270px; width:760px; height:560px; background:#1E1F22; border-radius:20px; padding:20px 24px; box-sizing:border-box; overflow:hidden; box-shadow:var(--sombra); font:600 14px/1.45 var(--mono); color:#E8E8E8; white-space:pre }
-  #baguna .arq .t { display:block; border-radius:6px; transition:.4s; padding:0 6px }
-  #baguna .arq.cor .t[data-c="c"] { background:rgba(255,201,120,.25) } #baguna .arq.cor .t[data-c="m"] { background:rgba(159,227,168,.22) } #baguna .arq.cor .t[data-c="v"] { background:rgba(143,211,255,.22) }
-  #baguna .lado { left:900px; top:270px; width:604px; display:grid; gap:16px }
-  #baguna .lado .btn { justify-self:start }
-  /* MVC */
-  #mvc .tres { left:96px; top:270px; width:1408px; display:grid; grid-template-columns:repeat(3,1fr); gap:22px }
-  .cam { background:var(--branco); border-radius:22px; box-shadow:var(--sombra); padding:24px; box-sizing:border-box; border-top:10px solid var(--c); cursor:pointer; transition:.3s var(--mola); min-height:470px }
-  .cam:hover { transform:translateY(-4px) } .cam.on { outline:4px solid var(--c) }
-  .cam h3 { font:400 52px/1 var(--tit); margin:0; color:var(--c) } .cam .em { font-size:52px } .cam .q { font:700 22px var(--txt); margin:8px 0 12px }
-  .cam ol { margin:0; padding-left:26px; font:500 21px/1.45 var(--txt) } .cam li { opacity:.25; transition:.3s } .cam li.vi { opacity:1 }
-  .cam .ana { margin-top:14px; font:600 20px/1.4 var(--txt); background:#F6F6F3; border-radius:12px; padding:10px 14px }
-  /* jogo arquivos */
-  #jogo .peca { left:96px; top:280px; width:1408px; min-height:200px; background:#1E1F22; color:#E8E8E8; border-radius:22px; padding:24px 30px; box-sizing:border-box; font:600 22px/1.5 var(--mono); white-space:pre; box-shadow:var(--sombra) }
-  #jogo .peca small { display:block; font:700 16px var(--txt); color:#C9CCC5; margin-bottom:6px }
-  #jogo .ops { left:96px; top:530px; width:1408px; display:grid; grid-template-columns:repeat(4,1fr); gap:16px }
-  #jogo .ops button { all:unset; cursor:pointer; text-align:center; padding:20px 0; border-radius:18px; font:800 28px var(--mono); background:var(--branco); box-shadow:var(--sombra); border:4px solid transparent; transition:.2s var(--mola) }
-  #jogo .ops button small { display:block; font:700 16px var(--txt); color:var(--tinta2) }
-  #jogo .ops button.x { border-color:var(--acento); opacity:.5 } #jogo .ops button.ok { border-color:#128A4A; background:#E3F5EA }
-  #jogo .fb2 { left:96px; top:680px; width:1408px; font:600 28px/1.4 var(--txt) }
-  /* árvore */
-  #arvore .tree { left:96px; top:280px; width:560px; background:var(--branco); border-radius:22px; box-shadow:var(--sombra); padding:26px 30px; box-sizing:border-box; font:700 26px/2 var(--mono) }
-  #arvore .tree div { cursor:pointer; border-radius:10px; padding:0 10px; transition:.2s } #arvore .tree div:hover { background:#F6F6F3 } #arvore .tree div.on { background:#FFF1DC }
-  #arvore .tree .tg { font:800 15px var(--txt); color:#fff; background:var(--c); border-radius:6px; padding:2px 8px; margin-left:8px; vertical-align:middle }
-  #arvore .info { left:700px; top:280px; width:804px; min-height:460px; background:#1E1F22; color:#E8E8E8; border-radius:22px; padding:28px; box-sizing:border-box; font:500 26px/1.5 var(--txt) }
-  #arvore .info h3 { font:400 46px/1 var(--tit); color:#FFC978; margin:0 0 14px } #arvore .info code { font:700 22px var(--mono); color:#9FE3A8 }
-  /* import */
-  #imp .a1, #imp .a2 { top:300px; width:600px; background:#1E1F22; color:#E8E8E8; border-radius:20px; padding:22px; box-sizing:border-box; font:600 20px/1.7 var(--mono); white-space:pre; box-shadow:var(--sombra) }
-  #imp .a1 { left:96px } #imp .a2 { left:904px }
-  #imp .a1 h4, #imp .a2 h4 { margin:0 0 8px; font:800 18px var(--mono); color:#C9CCC5 }
-  #imp .ln2 { display:block; border-radius:6px; padding:0 6px; transition:.3s } #imp .ln2.on { background:#FFC978; color:#1E1F22 }
-  #imp .seta { left:720px; top:420px; width:160px; text-align:center; font:800 70px var(--txt); color:var(--acento); transition:.4s }
-  #imp .ex { left:96px; top:660px; width:1408px; font:600 27px/1.4 var(--txt) }
-  #imp .bt { left:96px; top:770px; display:flex; gap:12px }
-  /* prós e contras */
-  #pros .cx2 { left:96px; top:280px; width:1408px; display:grid; grid-template-columns:1fr 1fr; gap:24px }
-  #pros .col h3 { font:400 44px/1 var(--tit); margin:0 0 14px; color:var(--c) }
-  .vira { background:var(--branco); border-radius:16px; box-shadow:var(--sombra); padding:16px 20px; margin-bottom:12px; cursor:pointer; font:800 24px var(--txt); transition:.3s }
-  .vira p { display:none; margin:8px 0 0; font:500 21px/1.4 var(--txt) } .vira.on p { display:block } .vira.on { background:#FFF8EC }
-  #pratica .foto { left:980px; top:280px; width:524px; height:393px }
-  #pratica .passos { left:96px; top:280px; width:840px; display:grid; gap:12px }
+  .dark { background:#1E1F22; color:#E8E8E8; border-radius:20px; padding:26px 32px; box-sizing:border-box; font:500 25px/1.6 var(--mono); box-shadow:var(--sombra); white-space:pre }
+  .dark .k { color:#FF8A8F } .dark .s { color:#9FE3A8 } .dark .f { color:#8FD3FF } .dark .n { color:#FFC978 } .dark .c { color:#7d8188 } .dark .t { color:#FFB4B7 }
+  .m-get{--c:#128A4A} .m-post{--c:#C26A00} .m-put{--c:#0A8A94} .m-delete{--c:#D7141D}
+  .tagm { display:inline-block; padding:4px 12px; border-radius:8px; background:var(--c); color:#fff; font:800 22px var(--mono) }
+
+  /* Web service */
+  #ws .foto { left:96px; top:290px; width:760px; height:520px }
+  #ws .lado { left:910px; top:290px; width:594px; display:grid; gap:16px }
+
+  /* Mapa de integrações */
+  #mapa .palco { left:96px; top:270px; width:900px; height:580px }
+  #mapa svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible }
+  #mapa .lin { stroke:var(--linha); stroke-width:5; stroke-dasharray:10 10; fill:none; transition:stroke .3s }
+  #mapa .lin.on { stroke:var(--acento); animation: corre .6s linear infinite }
+  @keyframes corre { to { stroke-dashoffset:-20 } }
+  #mapa .srv { position:absolute; left:360px; top:200px; width:180px; height:180px; border-radius:36px; background:var(--tinta); color:#fff; display:grid; place-items:center; text-align:center; font:400 30px/1 var(--tit); box-shadow:var(--sombra) }
+  #mapa .srv small { display:block; font:600 16px var(--mono); color:#C9CCC5; margin-top:6px }
+  .app { all:unset; position:absolute; cursor:pointer; width:130px; height:130px; border-radius:30px; background:var(--branco); box-shadow:var(--sombra); display:grid; place-items:center; font-size:62px; transition:transform .25s var(--mola) }
+  .app:hover, .app.on { transform:scale(1.12) }
+  .app.on { outline:4px solid var(--acento) }
+  #mapa .info { left:1040px; top:290px; width:464px; min-height:300px; background:var(--branco); border-radius:22px; padding:30px; box-sizing:border-box; box-shadow:var(--sombra) }
+  #mapa .info h3 { font:400 44px/1 var(--tit); text-transform:uppercase; margin:0 0 12px; color:var(--acento) }
+  #mapa .info p { font:500 24px/1.45 var(--txt); margin:0 }
+  #mapa .info code { display:block; margin-top:16px; font:700 20px var(--mono); background:var(--papel2); padding:10px 14px; border-radius:10px; white-space:normal; word-break:break-all }
+
+  /* REST */
+  #rest .grade4 { left:96px; top:300px; width:1408px }
+  #rest .card h3 { font-size:28px } #rest .card p { font-size:22px }
+  #rest .nota { left:96px; top:720px; width:1408px }
+
+  /* Recursos */
+  #recursos .foto { left:1100px; top:290px; width:404px; height:303px }
+  #recursos .lista { left:96px; top:300px; width:960px }
+  #recursos .lista li { font-size:30px }
+  #recursos .lista code { font:700 28px var(--mono); color:var(--acento) }
+
+  /* Jogo URL */
+  #jogourl .url { left:96px; top:300px; width:1408px; height:130px; border-radius:65px; background:var(--branco); box-shadow:var(--sombra); display:flex; align-items:center; justify-content:center; font:700 50px var(--mono); }
+  #jogourl .bts { left:96px; top:470px; width:1408px; display:grid; grid-template-columns:1fr 1fr; gap:24px }
+  .bj { all:unset; cursor:pointer; text-align:center; padding:30px 0; border-radius:22px; font:800 40px var(--txt); color:#fff; transition:transform .2s var(--mola) }
+  .bj:hover { transform:translateY(-6px) }
+  .bj.bom { background:var(--ok) } .bj.mau { background:var(--acento) }
+  .bj.x { animation:treme .45s; opacity:.5 }
+  #jogourl .fb { left:96px; top:640px; width:1408px; font:600 30px/1.4 var(--txt); min-height:90px; text-align:center }
+  #jogourl .placar { left:96px; top:800px; width:1408px; text-align:center; font:700 26px var(--mono); color:var(--tinta2) }
+
+  /* Tabela método+URL */
+  #tabela .tab { left:96px; top:290px; width:960px; display:grid; gap:12px }
+  .ln2 { all:unset; cursor:pointer; display:grid; grid-template-columns:150px 1fr; align-items:center; gap:20px; background:var(--branco); border-radius:16px; padding:16px 22px; box-shadow:var(--sombra); font:700 28px var(--mono); transition:.25s var(--ease) }
+  .ln2:hover, .ln2.on { transform:translateX(10px); outline:4px solid var(--c) }
+  .ln2 .tagm { text-align:center; font-size:24px }
+  #tabela .acao { left:1100px; top:290px; width:404px; min-height:330px; background:var(--tinta); color:#fff; border-radius:22px; padding:30px; box-sizing:border-box }
+  #tabela .acao .emo { font-size:80px }
+  #tabela .acao h3 { font:400 46px/1.05 var(--tit); text-transform:uppercase; margin:10px 0 }
+  #tabela .acao p { font:500 24px/1.4 var(--txt); color:#C9CCC5; margin:0 }
+
+  /* JSON x XML */
+  #xml .dark { left:96px; top:290px; width:880px; height:450px; font-size:28px; line-height:1.6; transition:opacity .3s }
+  #xml .lado { left:1020px; top:290px; width:484px; display:grid; gap:16px }
+  #xml .tgl { left:96px; top:760px; display:flex; gap:14px }
+  #xml .tgl .btn.on { outline:4px solid var(--tinta); outline-offset:3px }
+
+  /* Código linha a linha */
+  .lal .code { left:96px; top:260px; width:1010px; font-size:24px; line-height:1.5 }
+  .lal .ln { display:block; padding:0 10px; border-radius:8px; transition:background .3s, opacity .3s }
+  .lal.foco .ln { opacity:.35 }
+  .lal .ln.ativa { opacity:1 !important; background:rgba(215,20,29,.2) }
+  .lal .exp { left:1134px; top:260px; width:370px; min-height:330px; background:var(--branco); border-radius:22px; padding:30px; box-sizing:border-box; box-shadow:var(--sombra) }
+  .lal .exp .qtag { display:block; margin-bottom:12px }
+  .lal .exp p { font:600 25px/1.4 var(--txt); margin:0 }
+  .lal .nav { left:1134px; top:640px; display:flex; gap:12px }
+
+  /* Simulador CRUD */
+  #sim .painel { left:96px; top:270px; width:520px; display:grid; gap:12px; background:var(--branco); border-radius:22px; padding:22px; box-sizing:border-box; box-shadow:var(--sombra) }
+  #sim .mets { display:grid; grid-template-columns:repeat(4,1fr); gap:8px }
+  .mt { all:unset; cursor:pointer; text-align:center; padding:12px 0; border-radius:12px; font:800 20px var(--mono); color:var(--c); border:3px solid var(--c); transition:.2s var(--mola) }
+  .mt.on { background:var(--c); color:#fff; transform:scale(1.06) }
+  #sim .campo { display:flex; align-items:center; gap:10px; font:700 22px var(--mono) }
+  #sim .campo input { all:unset; flex:1; min-width:0; border-bottom:3px solid var(--acento); color:var(--acento); font:800 24px var(--mono); padding:4px }
+  #sim .campos { display:grid; gap:10px } #sim .campos.off { opacity:.3 } #sim .campos .campo { font-size:19px }
+  #sim #cGo { justify-self:start }
+  #sim .dica { font:600 19px/1.3 var(--txt); color:var(--tinta2) }
+  #sim .estante { left:660px; top:270px; width:844px; height:230px; border-bottom:14px solid #8A5A2B; display:flex; align-items:flex-end; gap:10px; padding:0 16px; box-sizing:border-box }
+  .lv { width:86px; border-radius:8px 8px 2px 2px; color:#fff; font:800 16px/1.1 var(--txt); writing-mode:vertical-rl; transform:rotate(180deg); display:flex; align-items:center; justify-content:space-between; padding:12px 0; box-sizing:border-box; box-shadow:inset -6px 0 0 rgba(0,0,0,.18); transition:.4s var(--mola) }
+  .lv i { font-style:normal; font:800 15px var(--mono); opacity:.8 }
+  .lv.brilha { animation: brilho .9s }
+  @keyframes brilho { 0%,100%{filter:none} 40%{filter:brightness(1.5) drop-shadow(0 0 14px #FFC978)} }
+  #sim .resp { left:660px; top:530px; width:844px; height:330px; background:#1E1F22; border-radius:20px; padding:20px 28px; box-sizing:border-box; font:500 21px/1.45 var(--mono); color:#E8E8E8; white-space:pre; overflow:hidden }
+  #sim .resp .ok { color:#9FE3A8; font-weight:800 } #sim .resp .er { color:#FF8A8F; font-weight:800 } #sim .resp .h { color:#8FD3FF }
+  /* Prática */
+  #pratica .passos { left:96px; top:280px; width:760px; display:grid; gap:12px }
   #pratica .passos .item { padding:12px 20px } #pratica .passos .item .bola { width:50px; height:50px; font-size:24px }
+  #pratica .foto { left:900px; top:280px; width:604px; height:453px }
+  #hxj .cx2h { left:96px; top:270px; width:1408px; display:grid; grid-template-columns:1fr 1fr; gap:24px }
+  #hxj .fb { background:var(--branco); border-radius:22px; box-shadow:var(--sombra); padding:24px; box-sizing:border-box }
+  #hxj .fb h3 { font:400 42px/1 var(--tit); margin:0 0 8px; color:var(--c) } #hxj .fb p { font:500 22px/1.4 var(--txt); margin:0 0 12px }
+  #hxj .fb pre { margin:0; background:#1E1F22; color:#E8E8E8; border-radius:14px; padding:16px; font:600 17px/1.5 var(--mono); white-space:pre-wrap; height:330px; overflow:hidden }
+  #hxj .btsh { left:96px; top:760px }
+  #tupla .tp { left:96px; top:300px; width:600px; min-height:330px; background:#1E1F22; color:#E8E8E8; border-radius:20px; padding:24px; box-sizing:border-box; font:600 24px/1.6 var(--mono); white-space:pre; margin:0 }
+  #tupla #tpB { left:904px; color:#9FE3A8 } #tupla .tp .on { background:#FFC978; color:#1E1F22; border-radius:6px; padding:0 4px }
+  #tupla .tpSeta { left:740px; top:420px; font:800 80px var(--txt); color:var(--acento) }
+  #tupla .tpBts { left:96px; top:680px; display:flex; gap:12px } #tupla .tpEx { left:600px; top:690px; width:904px; font:600 26px/1.4 var(--txt) }
 </style>
+<!-- VIVO:css -->
+<link rel="stylesheet" href="deck/lab.css?v=3">
+<!-- /VIVO:css -->
 </head>
 <body data-titulo="Programação Web Back-end · Aula 10" data-tema="papel">
 <div id="stage">
@@ -60,141 +123,196 @@
   <section class="slide liso" id="capa" data-nome="Capa" data-sem-hud>
     <img class="bg-img" src="img/capa.png" alt="" onerror="this.remove()">
     <div class="veu"></div>
-    <div class="olho en" style="--d:100">// AULA 10 · MVC</div>
-    <h1 class="mega"><span class="en" style="--d:200" data-scr>ORGANIZANDO</span><span class="en destaque" style="--d:380">A BIBLIOTECA</span></h1>
-    <p class="sub en" style="--d:600">Cada coisa no seu arquivo: <b>config</b>, <b>models</b>, <b>view</b> e <b>main</b>.</p>
+    <div class="olho en" style="--d:100">// AULA 10 · API · GET</div>
+    <h1 class="mega"><span class="en" style="--d:200" data-scr>SUA PRIMEIRA</span><span class="en destaque" style="--d:380">API REST</span></h1>
+    <p class="sub en" style="--d:600"><b>Web Services</b>, regras do REST e um servidor que responde em JSON.</p>
     <div class="term en term-cursor" style="--d:800">&gt; prof.ª Lais Ribeiro Sinatra · DEV CODE</div>
   </section>
 
   <section class="slide quizslide" id="revisao" data-nome="Revisão">
-    <span class="qtag en">// LEMBRA DA AULA 09?</span>
-    <div class="qpergunta en" style="--d:100">Na aula 9, onde ficou <span class="destaque">todo</span><br>o código da API?</div>
-    <div class="quiz en" style="--d:250" data-certa="0" data-explica="#rvE">
-      <button class="op"><span class="l">A</span>Tudo no main.py</button>
-      <button class="op"><span class="l">B</span>Em 4 arquivos</button>
-      <button class="op"><span class="l">C</span>No banco de dados</button>
+    <span class="qtag en">// LEMBRA DAS AULAS 5 A 8?</span>
+    <div class="qpergunta en" style="--d:100">Nas aulas 5 a 8, o Flask devolvia<br>uma <span class="destaque">página HTML</span> com…</div>
+    <div class="quiz en" style="--d:250" data-certa="2" data-explica="#rvE">
+      <button class="op"><span class="l">A</span>print()</button>
+      <button class="op"><span class="l">B</span>app.run()</button>
+      <button class="op"><span class="l">C</span>render_template()</button>
     </div>
-    <div class="explica" id="rvE">Isso! E com POST, PUT e DELETE ele vai ficar <b>enorme</b>. Antes disso, vamos <b>organizar</b> com MVC. 🗂️</div>
+    <div class="explica" id="rvE">Isso! Hoje, no lugar do <b>render_template</b>, entra o <b>jsonify</b>: o mesmo CRUD, mas para outros sistemas. 🔌</div>
   </section>
 
   <section class="slide" id="roteiro" data-nome="Roteiro">
     <header class="cab"><span class="cod">// 03 · roteiro</span><h2 class="tit enx">O plano de hoje</h2></header>
     <div class="grade4" style="left:96px;top:320px;width:1408px">
-      <div class="card canto pop" style="--d:100"><div class="icw" data-ic="pasta"></div><h3>MVC</h3><p>Model, View, Controller.</p></div>
-      <div class="card canto pop" style="--d:250"><div class="icw" data-ic="codigo"></div><h3>4 arquivos</h3><p>config, main, models, view.</p></div>
-      <div class="card canto pop" style="--d:400"><div class="icw" data-ic="repete"></div><h3>import</h3><p>Como eles se conversam.</p></div>
-      <div class="card canto pop" style="--d:550"><div class="icw" data-ic="foguete"></div><h3>Pronto para crescer</h3><p>POST, PUT e DELETE no view.py.</p></div>
+      <div class="card canto pop" style="--d:100"><div class="icw" data-ic="nuvem"></div><h3>Web Service</h3><p>Sistemas conversando.</p></div>
+      <div class="card canto pop" style="--d:250"><div class="icw" data-ic="livro"></div><h3>REST</h3><p>As regras de boas maneiras.</p></div>
+      <div class="card canto pop" style="--d:400"><div class="icw" data-ic="seta"></div><h3>URLs</h3><p>Do bem e do mal.</p></div>
+      <div class="card canto pop" style="--d:550"><div class="icw" data-ic="foguete"></div><h3>GET /livro</h3><p>Flask + jsonify.</p></div>
     </div>
-    <div class="chip en" style="position:absolute;left:96px;top:760px;--d:700">⌨️ os 4 arquivos digitados · 🎮 jogo "onde fica esse código?" · 🧩 sem classes, só funções</div>
+    <div class="chip en" style="position:absolute;left:96px;top:760px;--d:700">🗺️ mapa de apps · 😇😈 jogo das URLs · ⌨️ código digitado · 🧪 Postman simulado</div>
   </section>
 
-  <section class="slide" id="baguna" data-nome="A bagunça">
-    <header class="cab"><span class="cod">// 04 · um arquivo só</span><h2 class="tit enx">O main.py vai virar uma bagunça</h2></header>
-    <pre class="arq en" id="bA" style="--d:150"></pre>
-    <div class="lado" data-sem-clique>
-      <div class="item"><div class="bola" style="background:#FBE4E5">😵</div><div><b>Mais de 100 linhas</b><span>Quando entrarem POST, PUT e DELETE: tudo junto num arquivo.</span></div></div>
-      <div class="item"><div class="bola" style="background:#FFF1DC">🔍</div><div><b>Difícil achar as coisas</b><span>Onde está a senha do banco? E a rota PUT?</span></div></div>
-      <button class="btn" id="bGo">🎨 pintar cada tipo de código</button>
-      <div class="item" id="bLeg" style="visibility:hidden"><div class="bola" style="background:#FFF8EC">💡</div><div><b>São coisas diferentes!</b><span>🟡 configuração · 🟢 dados (model) · 🔵 rotas (view)</span></div></div>
+  <section class="slide" id="ws" data-nome="Web Service">
+    <header class="cab"><span class="cod">// 04 · definição</span><h2 class="tit enx">Web Service = balcão de atendimento</h2></header>
+    <figure class="foto zoom" style="margin:0"><img src="img/cardapio.png" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="tag">só se pede o que está no cardápio</span></figure>
+    <div class="lado">
+      <div class="item" data-s="1"><div class="bola" style="background:#FBE4E5">🤝</div><div><b>Web Service</b><span>Um programa que fica na internet <b>esperando pedidos</b> de outros programas.</span></div></div>
+      <div class="item" data-s="2"><div class="bola" style="background:#E0F3F4">🔌</div><div><b>API</b><span>O <b>cardápio</b> dele: a lista de pedidos que ele sabe atender e como pedir.</span></div></div>
+      <div class="item" data-s="3"><div class="bola" style="background:#FFF1DC">🧩</div><div><b>Integração</b><span>Apps diferentes (celular, site, outro sistema) usando o <b>mesmo</b> back-end.</span></div></div>
     </div>
   </section>
 
-  <section class="slide" id="mvc" data-nome="O que é MVC">
-    <header class="cab"><span class="cod">// 05 · model · view · controller</span><h2 class="tit enx">As 3 camadas</h2></header>
-    <div class="tres" data-sem-clique>
-      <div class="cam" style="--c:#128A4A" data-k="0"><div class="em">🗄️</div><h3>Model</h3><div class="q">Cuida dos <b>dados</b>.</div><ol><li>Recebe dados do Controller</li><li>Aplica regras e validações</li><li>Salva ou busca no banco</li><li>Avisa a View que mudou</li></ol><div class="ana">🍳 a <b>cozinha</b> do restaurante</div></div>
-      <div class="cam" style="--c:#2F6FB5" data-k="1"><div class="em">🖥️</div><h3>View</h3><div class="q">Cuida do que <b>aparece</b>.</div><ol><li>Recebe dados do Model</li><li>Formata para mostrar</li><li>Desenha a interface</li><li>Captura as ações do usuário</li></ol><div class="ana">🍽️ o <b>prato</b> que chega na mesa</div></div>
-      <div class="cam" style="--c:#C26A00" data-k="2"><div class="em">🎛️</div><h3>Controller</h3><div class="q">Cuida das <b>decisões</b>.</div><ol><li>Recebe a ação do usuário</li><li>Decide como responder</li><li>Manda o Model atualizar</li><li>Manda a View se atualizar</li></ol><div class="ana">🧑‍🍳 o <b>garçom</b> que leva o pedido</div></div>
+  <section class="slide" id="mapa" data-nome="APIs no dia a dia">
+    <img class="bg-img" src="img/integracoes.png" alt="" style="opacity:.14" onerror="this.remove()">
+    <header class="cab"><span class="cod">// 05 · dia a dia</span><h2 class="tit enx">Você usa APIs o dia todo</h2></header>
+    <div class="palco en" data-sem-clique style="--d:150">
+      <svg viewBox="0 0 900 580"><path class="lin" d="M450 290 L120 90"/><path class="lin" d="M450 290 L780 90"/><path class="lin" d="M450 290 L80 470"/><path class="lin" d="M450 290 L820 470"/><path class="lin" d="M450 290 L450 520"/></svg>
+      <div class="srv">APIs<small>back-ends</small></div>
+      <button class="app" data-i="0" style="left:55px;top:25px">🌦️</button>
+      <button class="app" data-i="1" style="left:715px;top:25px">🍔</button>
+      <button class="app" data-i="2" style="left:15px;top:405px">🗺️</button>
+      <button class="app" data-i="3" style="left:755px;top:405px">💸</button>
+      <button class="app" data-i="4" style="left:385px;top:455px">🔐</button>
     </div>
+    <div class="info en" style="--d:300"><h3 id="mT">Toque num app</h3><p id="mP">Cada um deles conversa com APIs o tempo todo.</p><code id="mC" style="display:none"></code></div>
+  </section>
+
+  <section class="slide" id="rest" data-nome="REST">
+    <header class="cab"><span class="cod">// 06 · REST</span><h2 class="tit enx">REST = regras de boas maneiras</h2></header>
+    <div class="grade4">
+      <div class="card canto" data-s="1"><div class="icw" data-ic="conversa"></div><h3>Cliente-servidor</h3><p>Quem pede e quem responde ficam separados.</p></div>
+      <div class="card canto" data-s="2"><div class="icw" data-ic="repete"></div><h3>Sem estado</h3><p>Cada pedido traz tudo que precisa. O garçom não "lembra" de você.</p></div>
+      <div class="card canto" data-s="3"><div class="icw" data-ic="pasta"></div><h3>Recursos</h3><p>Tudo é uma "coisa" com endereço: /livros, /produtos.</p></div>
+      <div class="card canto" data-s="4"><div class="icw" data-ic="selo"></div><h3>Padrão</h3><p>Usa os métodos HTTP e status certinhos.</p></div>
+    </div>
+    <div class="nota item" data-s="5"><div class="bola" style="background:#FFF1DC">🎓</div><div><b>Criado por Roy Fielding, em 2000</b><span>Não é uma linguagem nem um programa: é um <b>jeito combinado</b> de construir APIs. API que segue as regras = "RESTful".</span></div></div>
+  </section>
+
+  <section class="slide" id="recursos" data-nome="Recursos">
+    <header class="cab"><span class="cod">// 07 · recursos</span><h2 class="tit enx">Recurso = substantivo</h2></header>
+    <ul class="lista">
+      <li data-s="1">📦 Recurso é a <b>coisa</b>: livro, autor, empréstimo</li>
+      <li data-s="2">📍 Fica num endereço: <code>/livros</code></li>
+      <li data-s="3">🔢 Um item específico: <code>/livros/1</code></li>
+      <li data-s="4">🌳 Dentro de outro: <code>/livros/1/autor</code></li>
+      <li data-s="5">🚫 O verbo NÃO vai na URL: quem diz a ação é o <b>método</b></li>
+    </ul>
+    <figure class="foto zoom" style="margin:0;--d:300"><img src="img/placas.png" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="tag">endereços claros</span></figure>
+  </section>
+
+  <section class="slide" id="jogourl" data-nome="URL do bem ou do mal">
+    <header class="cab"><span class="cod">// QUIZ 1 · jogo</span><h2 class="tit enx">URL do bem 😇 ou do mal 😈?</h2></header>
+    <div class="url en" style="--d:150" id="uU"></div>
+    <div class="bts" data-sem-clique><button class="bj bom" data-r="1">😇 do bem</button><button class="bj mau" data-r="0">😈 do mal</button></div>
+    <div class="fb" id="uF"></div>
+    <div class="placar" id="uS"></div>
+  </section>
+
+  <section class="slide" id="tabela" data-nome="Método + URL">
+    <header class="cab"><span class="cod">// 09 · semântica</span><h2 class="tit enx">Método + URL = ação</h2></header>
+    <div class="tab" data-sem-clique>
+      <button class="ln2 m-get" data-i="0"><span class="tagm">GET</span>/livros</button>
+      <button class="ln2 m-get" data-i="1"><span class="tagm">GET</span>/livros/1</button>
+      <button class="ln2 m-post" data-i="2"><span class="tagm">POST</span>/livros</button>
+      <button class="ln2 m-put" data-i="3"><span class="tagm">PUT</span>/livros/1</button>
+      <button class="ln2 m-delete" data-i="4"><span class="tagm">DELETE</span>/livros/1</button>
+    </div>
+    <div class="acao en" style="--d:300"><div class="emo" id="tE">👆</div><h3 id="tT">Clique numa linha</h3><p id="tP">A mesma URL faz coisas diferentes dependendo do método.</p></div>
+  </section>
+
+  <section class="slide quizslide" id="quiz2" data-nome="Quiz 2">
+    <span class="qtag en">// QUIZ 2</span>
+    <div class="qpergunta en" style="--d:100">Qual a URL REST certa para<br><span class="destaque">apagar o produto 7</span>?</div>
+    <div class="quiz en" style="--d:250" data-certa="3" data-explica="#q2e">
+      <button class="op"><span class="l">A</span><code>GET /apagarProduto?id=7</code></button>
+      <button class="op"><span class="l">B</span><code>POST /produtos/deletar/7</code></button>
+      <button class="op"><span class="l">C</span><code>DELETE /Produto7</code></button>
+      <button class="op"><span class="l">D</span><code>DELETE /produtos/7</code></button>
+    </div>
+    <div class="explica" id="q2e">Substantivo no plural + id na URL, e a ação no <b>método DELETE</b>. 🗑️</div>
   </section>
 
   <section class="slide liso" id="impacto" data-nome="Impacto" data-sem-hud>
-    <h1 class="mega"><span class="en">Cada coisa</span><br><span class="en destaque" style="--d:200">no seu lugar.</span></h1>
-    <p class="sub en" style="--d:600">No nosso projeto Flask: <b>config.py</b> · <b>main.py</b> · <b>models.py</b> · <b>view.py</b> 📁</p>
+    <h1 class="mega"><span class="en">Uma API bem feita</span><br><span class="en" style="--d:200">serve o site, o app</span><br><span class="en destaque" style="--d:400">e até a geladeira.</span></h1>
+    <p class="sub en" style="--d:700">Escreve uma vez, qualquer programa usa. 🧊📱💻</p>
   </section>
 
-  <section class="slide" id="arvore" data-nome="As pastas">
-    <header class="cab"><span class="cod">// 07 · estrutura do projeto</span><h2 class="tit enx">Clique em cada arquivo</h2></header>
-    <div class="tree en" data-sem-clique style="--d:150">
-      <div>📁 biblioteca/</div>
-      <div data-f="0">&nbsp;&nbsp;⚙️ config.py<span class="tg" style="--c:#C26A00">config</span></div>
-      <div data-f="1">&nbsp;&nbsp;🚀 main.py<span class="tg" style="--c:#1E1F22">liga</span></div>
-      <div data-f="2">&nbsp;&nbsp;🗄️ models.py<span class="tg" style="--c:#128A4A">M</span></div>
-      <div data-f="3">&nbsp;&nbsp;🛣️ view.py<span class="tg" style="--c:#2F6FB5">rotas</span></div>
+  <section class="slide" id="xml" data-nome="JSON x XML">
+    <header class="cab"><span class="cod">// 12 · formatos</span><h2 class="tit enx">JSON × XML: o mesmo dado</h2></header>
+    <div class="dark en" id="xC" style="--d:150"></div>
+    <div class="lado">
+      <div class="item" data-s="1"><div class="bola" style="background:#FBE4E5">🏷️</div><div><b>XML usa etiquetas</b><span>Cada dado fica entre <code>&lt;abre&gt;</code> e <code>&lt;/fecha&gt;</code>, igual HTML.</span></div></div>
+      <div class="item" data-s="2"><div class="bola" style="background:#E0F3F4">📝</div><div><b>Tudo é texto</b><span>No XML não tem true/number nativo: quem lê é que interpreta.</span></div></div>
+      <div class="item" data-s="3"><div class="bola" style="background:#E3F5EA">🏆</div><div><b>JSON venceu nas APIs</b><span>Mais curto e fácil de ler. XML ainda aparece em nota fiscal (NF-e) e sistemas antigos.</span></div></div>
     </div>
-    <div class="info" id="aI"></div>
+    <div class="tgl" data-sem-clique><button class="btn on" id="xJ">{ } JSON</button><button class="btn sec" id="xX">&lt;/&gt; XML</button></div>
   </section>
 
-  <section class="slide dg" id="cfg" data-nome="config.py" data-ed="⚙️ config.py">
-    <header class="cab"><span class="cod">// 08 · config.py</span><h2 class="tit enx">Só as configurações</h2></header>
-  </section>
-
-  <section class="slide dg" id="main" data-nome="main.py" data-ed="🚀 main.py">
-    <header class="cab"><span class="cod">// 09 · main.py</span><h2 class="tit enx">Liga o Flask e o banco</h2></header>
-  </section>
-
-  <section class="slide dg" id="mdl" data-nome="models.py" data-ed="🗄️ models.py">
-    <header class="cab"><span class="cod">// 10 · models.py</span><h2 class="tit enx">A parte que fala com o banco</h2></header>
-  </section>
-
-  <section class="slide dg" id="vw" data-nome="view.py" data-ed="🛣️ view.py">
-    <header class="cab"><span class="cod">// 11 · view.py</span><h2 class="tit enx">As rotas da API</h2></header>
-  </section>
-
-  <section class="slide" id="imp" data-nome="Como se conversam">
-    <header class="cab"><span class="cod">// 12 · import</span><h2 class="tit enx">Como os arquivos se conversam</h2></header>
-    <div class="a1 en" style="--d:100"><h4>🚀 main.py</h4><span class="ln2" data-l="0">app = Flask(__name__)</span><span class="ln2" data-l="1">app.config.from_pyfile('config.py')</span><span class="ln2" data-l="2">con = fdb.connect(...)</span><span class="ln2" data-l="3">from view import *</span><span class="ln2" data-l="6">app.run(host='0.0.0.0', port=5000)</span></div>
-    <div class="seta" id="iS">→</div>
-    <div class="a2 en" style="--d:200"><h4>🛣️ view.py</h4><span class="ln2" data-l="4">from main import app, con</span><span class="ln2" data-l="5">@app.route('/livro', methods=['GET'])
-def livro(): ...
-@app.route('/livros', methods=['POST'])
-...</span></div>
-    <div class="ex" id="iE"></div>
-    <div class="bt" data-sem-clique><button class="btn sec" id="iA">◀</button><button class="btn" id="iB">▶ próximo passo</button></div>
-  </section>
-
-  <section class="slide" id="jogo" data-nome="Onde fica?">
-    <header class="cab"><span class="cod">// 13 · jogo</span><h2 class="tit enx">Onde fica esse código?</h2></header>
-    <pre class="peca" id="jP"></pre>
-    <div class="ops" data-sem-clique><button data-a="config">config.py<small>configurações</small></button><button data-a="main">main.py<small>liga tudo</small></button><button data-a="models">models.py<small>dados</small></button><button data-a="view">view.py<small>rotas</small></button></div>
-    <div class="fb2" id="jF"></div>
-  </section>
-
-  <section class="slide" id="pros" data-nome="Prós e contras">
-    <header class="cab"><span class="cod">// 14 · vale a pena?</span><h2 class="tit enx">Vantagens e desvantagens</h2></header>
-    <div class="cx2" data-sem-clique>
-      <div class="col" style="--c:#128A4A"><h3>👍 Vantagens</h3>
-        <div class="vira">♻️ Reutilização de código<p>Cada parte é independente e pode ser usada de novo.</p></div>
-        <div class="vira">🔧 Manutenção fácil<p>Senha do banco mudou? Só mexe no config.py.</p></div>
-        <div class="vira">🧪 Testabilidade<p>Dá para testar cada camada separada.</p></div></div>
-      <div class="col" style="--c:#D7141D"><h3>👎 Desvantagens</h3>
-        <div class="vira">🧩 Complexidade inicial<p>Mais arquivos para começar um projeto pequeno.</p></div>
-        <div class="vira">📚 Curva de aprendizado<p>Leva um tempo para se acostumar.</p></div>
-        <div class="vira">🔗 Acoplamento<p>Se as camadas dependem demais umas das outras, mexer em uma afeta a outra.</p></div></div>
+  <section class="slide" id="hxj" data-nome="HTML × JSON">
+    <header class="cab"><span class="cod">// 13 · mesma rota, outra resposta</span><h2 class="tit enx">Site × API</h2></header>
+    <div class="cx2h" data-sem-clique>
+      <div class="fb" style="--c:#2F6FB5"><h3>🌐 Site (aulas 5 a 8)</h3><p>Devolve uma <b>página</b> para a pessoa ver.</p><pre id="hS"></pre></div>
+      <div class="fb" style="--c:#D7141D"><h3>🔌 API (hoje)</h3><p>Devolve <b>dados em JSON</b> para outro sistema usar.</p><pre id="hA"></pre></div>
     </div>
+    <div class="btsh" data-sem-clique><button class="btn" id="hGo">▶ fazer a mesma pergunta: "quais livros existem?"</button></div>
   </section>
 
-  <section class="slide quizslide" id="quiz2" data-nome="Quiz">
-    <span class="qtag en">// QUIZ</span>
-    <div class="qpergunta en" style="--d:100">A senha do banco mudou.<br>Qual arquivo você <span class="destaque">abre</span>?</div>
-    <div class="quiz en" style="--d:250" data-certa="0" data-explica="#q2E">
-      <button class="op"><span class="l">A</span>config.py</button>
-      <button class="op"><span class="l">B</span>view.py</button>
-      <button class="op"><span class="l">C</span>models.py</button>
+  <section class="slide dg" id="codigo1" data-nome="Conexão" data-ed="🐍 main.py · conexão">
+    <header class="cab"><span class="cod">// 14 · main.py</span><h2 class="tit enx">Conectando no Firebird</h2></header>
+  </section>
+
+  <section class="slide dg" id="codigo2" data-nome="GET" data-ed="🐍 main.py · GET">
+    <header class="cab"><span class="cod">// 15 · GET /livro</span><h2 class="tit enx">Listar os livros (SELECT)</h2></header>
+  </section>
+
+  <section class="slide" id="tupla" data-nome="Tupla → dicionário">
+    <header class="cab"><span class="cod">// 16 · por que o for?</span><h2 class="tit enx">Tupla vira dicionário</h2></header>
+    <pre class="tp en" id="tpA" style="--d:150"></pre>
+    <div class="tpSeta en" style="--d:250">➜</div>
+    <pre class="tp en" id="tpB" style="--d:350"></pre>
+    <div class="tpBts" data-sem-clique><button class="btn" id="tpGo">▶ transformar o próximo campo</button><button class="btn sec" id="tpR">↺</button></div>
+    <div class="tpEx" id="tpE"></div>
+  </section>
+
+<!-- VIVO:lab -->
+  <section class="slide" id="lab" data-nome="Laboratório">
+    <header class="cab"><span class="cod">// laboratório · linha a linha</span><h2 class="tit enx">Veja a API listar os livros</h2></header>
+  </section>
+<!-- /VIVO:lab -->
+  <section class="slide" id="sim" data-nome="Postman">
+    <header class="cab"><span class="cod">// 17 · testando a API</span><h2 class="tit enx">Seu primeiro GET no Postman</h2></header>
+  </section>
+
+<!-- VIVO:erros -->
+  <section class="slide" id="erros" data-nome="Erro de propósito">
+    <header class="cab"><span class="cod">// erro de propósito</span><h2 class="tit enx">E se eu errar?</h2></header>
+  </section>
+<!-- /VIVO:erros -->
+  <section class="slide quizslide" id="quizG" data-nome="Quiz GET">
+    <span class="qtag en">// QUIZ 3</span>
+    <div class="qpergunta en" style="--d:100">O GET /livro deu certo.<br>Qual <span class="destaque">status</span> aparece?</div>
+    <div class="quiz en" style="--d:250" data-certa="0" data-explica="#qgE">
+      <button class="op"><span class="l">A</span>200 OK</button>
+      <button class="op"><span class="l">B</span>404 Not Found</button>
+      <button class="op"><span class="l">C</span>500 Erro</button>
     </div>
-    <div class="explica" id="q2E">Isso! Configurações ficam todas no <b>config.py</b>. É só lá que você mexe. ⚙️</div>
+    <div class="explica" id="qgE">Isso! <b>200</b> = deu tudo certo. Quando não escrevemos número no <code>return</code>, o Flask manda 200. ✅</div>
   </section>
 
+<!-- VIVO:compl -->
+  <section class="slide" id="compl" data-nome="Complete o código">
+    <header class="cab"><span class="cod">// desafio · complete o código</span><h2 class="tit enx">Monte a rota sem olhar!</h2></header>
+  </section>
+<!-- /VIVO:compl -->
   <section class="slide" id="pratica" data-nome="Mão na massa">
-    <header class="cab"><span class="cod">// 16 · mão na massa</span><h2 class="tit enx">Organize a sua biblioteca</h2></header>
+    <header class="cab"><span class="cod">// 19 · mão na massa</span><h2 class="tit enx">Sua API no DEV CODE</h2></header>
     <div class="passos">
-      <div class="item" data-s="1"><div class="bola" style="background:#FBE4E5">1</div><div><b>config.py</b><span>Tire as configurações do main.py e coloque aqui.</span></div></div>
-      <div class="item" data-s="2"><div class="bola" style="background:#E0F3F4">2</div><div><b>main.py</b><span><code>app.config.from_pyfile('config.py')</code> e <code>from view import *</code>.</span></div></div>
-      <div class="item" data-s="3"><div class="bola" style="background:#FFF1DC">3</div><div><b>models.py</b><span>A função <code>listar_livros()</code> com o SELECT.</span></div></div>
-      <div class="item" data-s="4"><div class="bola" style="background:#EEE">4</div><div><b>view.py</b><span>A rota GET chamando <code>listar_livros()</code>. Teste no Postman!</span></div></div>
-      <div class="item" data-s="5"><div class="bola" style="background:#E3F5EA">⭐</div><div><b>Desafio</b><span>Crie no models.py uma função <code>contar_livros()</code> com <code>SELECT COUNT(*)</code>.</span></div></div>
+      <div class="item" data-s="1"><div class="bola" style="background:#FBE4E5">1</div><div><b>Projeto + banco</b><span><code>pip install flask fdb</code> · banco <code>LIVRO.FDB</code> com a tabela LIVROS</span></div></div>
+      <div class="item" data-s="2"><div class="bola" style="background:#E0F3F4">2</div><div><b>Conexão</b><span><code>fdb.connect</code> com o caminho do seu banco (slide 14).</span></div></div>
+      <div class="item" data-s="3"><div class="bola" style="background:#FFF1DC">3</div><div><b>GET /livro</b><span>A rota <code>livro()</code> com o <code>for</code> e o <code>jsonify</code> (slide 15).</span></div></div>
+      <div class="item" data-s="4"><div class="bola" style="background:#EEE">4</div><div><b>Teste no Postman</b><span><b>GET</b> em <code>http://127.0.0.1:5000/livro</code>. Aparece a lista em JSON?</span></div></div>
+      <div class="item" data-s="5"><div class="bola" style="background:#E3F5EA">⭐</div><div><b>Desafio</b><span>Abra a mesma URL no navegador. O JSON aparece também!</span></div></div>
     </div>
-    <figure class="foto zoom" style="margin:0;--d:200"><img src="img/formatura.png" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"></figure>
+    <figure class="foto zoom" style="margin:0;--d:200"><img src="img/api-pronta.png" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"></figure>
   </section>
 
   <section class="slide" id="final" data-nome="Quiz final">
@@ -207,114 +325,152 @@ def livro(): ...
   </section>
 
   <section class="slide liso" id="fim" data-nome="Fim" data-sem-hud>
-    <h1 class="mega"><span class="en">A biblioteca</span><br><span class="en destaque" style="--d:200" data-digita="está organizada!" data-atraso="600"></span></h1>
-    <p class="sub en" style="--d:900">Próxima aula: <b>POST</b> — cadastrar livros pela API, já no view.py. ➕</p>
+    <h1 class="mega"><span class="en">Sua API</span><br><span class="en destaque" style="--d:200" data-digita="já lista os livros!" data-atraso="600"></span></h1>
+    <p class="sub en" style="--d:900">Próxima aula: <b>POST</b> — cadastrar livros pela API, com a rota no <code>view.py</code> do MVC. ➕</p>
   </section>
 
 </div>
 <script src="deck/crud.js?v=1"></script>
+<script src="deck/api.js?v=1"></script>
 <script>document.querySelectorAll("[data-ed]").forEach(s => s.insertAdjacentHTML("beforeend", editor(s.dataset.ed)));</script>
 <script src="deck/deck.js?v=2"></script>
 <script src="deck/comum.js?v=1"></script>
 <script>
-  digita("cfg", "py", [
-    ["SECRET_KEY = 'your_secret_key'  # Chave secreta para criptografia\nDEBUG = True\n\n", "Chave e modo debug", "Configurações gerais do Flask. Antes ficavam espalhadas no main.py."],
-    ["# Configurações do banco de dados Firebird\nDB_HOST = 'localhost'\nDB_NAME = r'C:\\banco\\LIVRO.FDB'\nDB_USER = 'sysdba'\nDB_PASSWORD = 'sysdba'\n", "O banco", "Tudo do banco num lugar só. Mudou o caminho ou a senha? É <b>só aqui</b>. 🎯"]
-  ]);
-
-  digita("main", "py", [
-    ["from flask import Flask\nimport fdb\n\napp = Flask(__name__)\napp.config.from_pyfile('config.py')\n\n", "Criar o app", "<code>from_pyfile('config.py')</code> carrega as configurações do arquivo config.py."],
-    ["# Configurações do banco de dados\nhost = app.config['DB_HOST']\ndatabase = app.config['DB_NAME']\nuser = app.config['DB_USER']\npassword = app.config['DB_PASSWORD']\n\n", "Ler as configurações", "<code>app.config['DB_HOST']</code> pega o valor que está no config.py."],
-    ["# Conexão com o banco de dados\ntry:\n    con = fdb.connect(host=host, database=database, user=user, password=password)\n    print(\"Conexão estabelecida com sucesso!\")\nexcept Exception as e:\n    print(f\"Erro ao conectar ao banco de dados: {e}\")\n\n", "Conectar", "Com <b>try/except</b>: se o banco não abrir, aparece o erro no terminal."],
-    ["from view import *\n\n", "Trazer as rotas", "Importa todas as rotas do <b>view.py</b>. Sem isso, o Flask não conhece nenhuma rota!"],
-    ["if __name__ == '__main__':\n    app.run(host='0.0.0.0', port=5000)\n", "Ligar", "<code>host='0.0.0.0'</code> deixa outros aparelhos da mesma rede (o celular, por exemplo) acessarem a API."]
-  ]);
-
-  digita("mdl", "py", [
-    ["from main import con  # a conexão criada no main.py\n\n", "A conexão", "O Model é a parte que <b>conversa com o banco</b>. Por isso ele pega a <code>con</code> do main.py."],
-    ["def listar_livros():\n    cur = con.cursor()\n    cur.execute(\"SELECT id_livro, titulo, autor, ano_publicacao FROM livros\")\n    livros = cur.fetchall()\n    cur.close()\n\n", "Uma função", "Uma <b>função</b> comum (<code>def</code>), sem classe: faz o SELECT e pega os livros."],
-    ["    livros_dic = []\n    for livro in livros:\n        livros_dic.append({\n            'id_livro': livro[0],\n            'titulo': livro[1],\n            'autor': livro[2],\n            'ano_publicacao': livro[3]\n        })\n    return livros_dic\n", "Devolve a lista", "Transforma as tuplas em dicionários (aula 9) e <b>devolve</b> com <code>return</code>. Quem chamar recebe a lista pronta. 🎉"]
-  ]);
-
-  digita("vw", "py", [
-    ["from flask import Flask, jsonify, request\nfrom main import app, con  # Importando o app e a conexão do banco do main.py\nfrom models import listar_livros  # a função do Model\n\n", "Imports", "O view.py pega o <code>app</code> do main.py e a função <code>listar_livros</code> do models.py."],
-    ["@app.route('/livro', methods=['GET'])\ndef livro():\n    try:\n        livros_dic = listar_livros()  # o Model busca no banco\n", "GET bem curtinho", "A rota não faz SQL: ela <b>pede</b> os livros para o Model."],
-    ["        return jsonify(mensagem='Lista de Livros', livros=livros_dic)\n\n    except Exception as e:\n        return jsonify(mensagem=f\"Erro ao consultar o banco de dados: {e}\"), 500\n", "Responder", "Devolve o JSON. Se o banco der erro, <b>500</b>. Nas próximas aulas, POST, PUT e DELETE entram aqui no view.py. 🎉"]
-  ]);
-
-  // ===== bagunça =====
+  // ===== Mapa de integrações =====
   (() => {
-    const L = [["c", "from flask import Flask, jsonify, request\nimport fdb\napp = Flask(__name__)\nhost = 'localhost'\ndatabase = r'C:\\banco\\livro.FDB'\nuser = 'sysdba'\npassword = 'sysdba'\ncon = fdb.connect(...)"], ["v", "@app.route('/livro', methods=['GET'])\ndef livro(): ...  # 15 linhas"], ["m", "    cur.execute(\"SELECT ... FROM livros\")\n    livros_dic.append({'id_livro': ..., 'titulo': ...})"], ["v", "@app.route('/livros', methods=['POST'])\ndef criar_livro(): ...  # 20 linhas"], ["m", "    cursor.execute(\"INSERT INTO livros ...\")"], ["v", "@app.route('/livros/<int:id>', methods=['PUT'])\ndef editar_livro(id): ...  # 25 linhas"], ["m", "    cursor.execute(\"UPDATE livros SET ...\")"], ["v", "@app.route('/livros/<int:id>', methods=['DELETE'])\ndef deletar_livro(id): ...  # 15 linhas"], ["m", "    cursor.execute(\"DELETE FROM livros ...\")"], ["c", "if __name__ == '__main__':\n    app.run(debug=True)"]];
-    $("bA").innerHTML = "# main.py com o CRUD inteiro (109 linhas…)\n" + L.map(([c, t]) => `<span class="t" data-c="${c}">${esc(t)}</span>`).join("");
-    $("bGo").onclick = e => { e.stopPropagation(); $("bA").classList.add("cor"); $("bLeg").style.visibility = "visible"; };
-    Deck.on("baguna", { entra() { $("bA").classList.remove("cor"); $("bLeg").style.visibility = "hidden"; } });
-  })();
-
-  // ===== MVC =====
-  (() => {
-    const cams = document.querySelectorAll("#mvc .cam");
-    cams.forEach(c => c.onclick = e => {
-      e.stopPropagation(); const lis = c.querySelectorAll("li"), n = c.querySelectorAll("li.vi").length;
-      cams.forEach(x => x.classList.toggle("on", x === c));
-      if (n < lis.length) lis[n].classList.add("vi"); else lis.forEach(l => l.classList.remove("vi"));
-      if (n === lis.length - 1) confete(...centro(c));
+    const A = [
+      ["Clima", "O app pergunta a uma API de previsão do tempo a temperatura da sua cidade.", "GET /previsao?cidade=SP"],
+      ["Delivery", "Cardápio, pedido e acompanhamento do motoboy: tudo vem de APIs.", "POST /pedidos"],
+      ["Mapas", "O app de corrida usa a API de mapas para traçar a rota.", "GET /rotas?de=casa&para=escola"],
+      ["Pix", "Seu banco chama a API do Banco Central para mandar o dinheiro.", "POST /pix"],
+      ["Login com Google", "O site pede para a API do Google confirmar quem é você.", "GET /usuario (Authorization: Bearer …)"]
+    ];
+    const lins = document.querySelectorAll("#mapa .lin");
+    document.querySelectorAll("#mapa .app").forEach(b => b.onclick = e => {
+      e.stopPropagation(); const i = +b.dataset.i;
+      document.querySelectorAll("#mapa .app").forEach(x => x.classList.remove("on")); lins.forEach(l => l.classList.remove("on"));
+      b.classList.add("on"); lins[i].classList.add("on");
+      $("mT").textContent = A[i][0]; $("mP").textContent = A[i][1]; $("mC").style.display = "block"; $("mC").textContent = A[i][2];
+      $("mT").parentElement.animate([{ transform: "scale(.96)", opacity: .4 }, { transform: "none", opacity: 1 }], { duration: 400, easing: "cubic-bezier(.3,1.4,.5,1)" });
     });
-    Deck.on("mvc", { entra() { document.querySelectorAll("#mvc li").forEach(l => l.classList.remove("vi")); cams.forEach(x => x.classList.remove("on")); } });
+    Deck.on("mapa", { entra() { document.querySelectorAll("#mapa .on").forEach(x => x.classList.remove("on")); $("mT").textContent = "Toque num app"; $("mP").textContent = "Cada um deles conversa com APIs o tempo todo."; $("mC").style.display = "none"; } });
   })();
 
-  // ===== árvore =====
+  // ===== Jogo URL do bem ou do mal =====
   (() => {
-    const I = [["config.py", "As <b>configurações</b>: chave secreta e dados do banco.<br><br><code>DB_HOST = 'localhost'</code><br><code>DB_PASSWORD = 'sysdba'</code>"], ["main.py", "O arquivo que <b>liga tudo</b>: cria o app, conecta no banco, importa as rotas e roda o servidor.<br><br><code>from view import *</code><br><code>app.run(host='0.0.0.0', port=5000)</code>"], ["models.py", "O <b>Model</b>: as funções que <b>conversam com o banco</b>.<br><br><code>def listar_livros():</code><br>faz o SELECT e devolve a lista de livros."], ["view.py", "As <b>rotas da API</b>: GET, POST, PUT e DELETE.<br><br>💡 Na API, o view.py faz o papel de View + Controller: recebe o pedido, decide e devolve o JSON."]];
-    const ds = document.querySelectorAll("#arvore [data-f]");
-    const mostra = k => { ds.forEach(d => d.classList.toggle("on", +d.dataset.f === k)); $("aI").innerHTML = k < 0 ? "<h3>👈 clique num arquivo</h3>Veja o que fica dentro de cada um." : `<h3>${I[k][0]}</h3>${I[k][1]}`; if (k >= 0) $("aI").animate([{ opacity: .3 }, { opacity: 1 }], { duration: 300 }); };
-    ds.forEach(d => d.onclick = e => { e.stopPropagation(); mostra(+d.dataset.f); });
-    Deck.on("arvore", { entra() { mostra(-1); } });
+    const R = [
+      ["/livros", 1, "Substantivo no plural, simples e claro. 😇"],
+      ["/pegarAlunos", 0, "Tem <b>verbo</b> na URL! Quem diz \"pegar\" é o método GET."],
+      ["/livros/5", 1, "Um item pelo id. Perfeito! 😇"],
+      ["/Produtos_Lista", 0, "Maiúsculas e underline atrapalham. Prefira <b>/produtos</b>."],
+      ["/livros/5/autor", 1, "O autor <b>do</b> livro 5. Hierarquia certinha! 😇"],
+      ["/deletar?id=5", 0, "Verbo na URL de novo! O certo é <b>DELETE /livros/5</b>."]
+    ];
+    let i = 0, ac = 0, errou = false, trava = false;
+    const mostra = () => {
+      trava = false; errou = false; document.querySelectorAll("#jogourl .bj").forEach(b => b.classList.remove("x"));
+      if (i >= R.length) { $("uU").textContent = "🏆 " + ac + "/" + R.length; $("uF").textContent = "Você já sabe escrever URLs REST!"; $("uS").textContent = ""; confete(...centro($("uU"))); return; }
+      $("uU").textContent = R[i][0]; $("uF").textContent = ""; $("uS").textContent = `rodada ${i + 1}/${R.length} · acertos ${ac}`;
+      $("uU").animate([{ opacity: 0, transform: "scale(.9)" }, { opacity: 1, transform: "none" }], { duration: 400, easing: "cubic-bezier(.3,1.4,.5,1)" });
+    };
+    document.querySelectorAll("#jogourl .bj").forEach(b => b.onclick = e => {
+      e.stopPropagation(); if (trava || i >= R.length) return;
+      if (+b.dataset.r === R[i][1]) { trava = true; if (!errou) ac++; $("uF").innerHTML = "✅ " + R[i][2]; confete(...centro(b)); i++; setTimeout(mostra, 1700); }
+      else { errou = true; b.classList.add("x"); $("uF").innerHTML = "❌ Olhe de novo: tem verbo? está no plural? tudo minúsculo?"; }
+    });
+    Deck.on("jogourl", { entra() { i = 0; ac = 0; mostra(); } });
   })();
 
-  // ===== import =====
+  // ===== Tabela método + URL =====
   (() => {
-    const P = [[0, "O <b>main.py</b> cria o app Flask."], [1, "Carrega as configurações do <b>config.py</b>."], [2, "Conecta no Firebird: nasce a <b>con</b>."], [3, "<b>from view import *</b>: vai buscar as rotas no view.py →"], [4, "O <b>view.py</b> pega o <b>app</b> e a <b>con</b> que o main.py criou."], [5, "Com o <b>app</b>, ele cria as rotas <code>@app.route</code>."], [6, "De volta ao main.py: <b>app.run</b> liga o servidor com todas as rotas. 🎉"]];
+    const T = [["📋", "Listar todos", "SELECT: devolve todos os livros da tabela."], ["🔎", "Ver um", "Devolve só o livro de id 1 (SELECT … WHERE)."], ["➕", "Cadastrar", "INSERT: grava um livro novo com os dados do body."], ["🔄", "Atualizar", "UPDATE: troca os dados do livro 1."], ["🗑️", "Apagar", "DELETE: apaga o livro 1 da tabela."]];
+    document.querySelectorAll("#tabela .ln2").forEach(l => l.onclick = e => {
+      e.stopPropagation(); const i = +l.dataset.i;
+      document.querySelectorAll("#tabela .ln2").forEach(x => x.classList.remove("on")); l.classList.add("on");
+      $("tE").textContent = T[i][0]; $("tT").textContent = T[i][1]; $("tP").textContent = T[i][2];
+      $("tE").animate([{ transform: "scale(.4) rotate(-20deg)" }, { transform: "none" }], { duration: 450, easing: "cubic-bezier(.3,1.4,.5,1)" });
+    });
+    Deck.on("tabela", { entra() { document.querySelectorAll("#tabela .ln2").forEach(x => x.classList.remove("on")); $("tE").textContent = "👆"; $("tT").textContent = "Clique numa linha"; $("tP").textContent = "A mesma URL faz coisas diferentes dependendo do método."; } });
+  })();
+
+  // ===== JSON x XML =====
+  (() => {
+    const J = '{\n  <span class="f">"livro"</span>: {\n    <span class="f">"titulo"</span>: <span class="s">"Dom Casmurro"</span>,\n    <span class="f">"ano"</span>: <span class="n">1899</span>,\n    <span class="f">"disponivel"</span>: <span class="k">true</span>\n  }\n}';
+    const X = '<span class="t">&lt;livro&gt;</span>\n  <span class="t">&lt;titulo&gt;</span><span class="s">Dom Casmurro</span><span class="t">&lt;/titulo&gt;</span>\n  <span class="t">&lt;ano&gt;</span><span class="n">1899</span><span class="t">&lt;/ano&gt;</span>\n  <span class="t">&lt;disponivel&gt;</span><span class="k">true</span><span class="t">&lt;/disponivel&gt;</span>\n<span class="t">&lt;/livro&gt;</span>';
+    const mostra = x => {
+      $("xC").innerHTML = x ? X : J; $("xJ").className = "btn " + (x ? "sec" : "on"); $("xX").className = "btn " + (x ? "on" : "sec");
+      $("xC").animate([{ opacity: 0, transform: "rotateY(30deg)" }, { opacity: 1, transform: "none" }], { duration: 450 });
+    };
+    $("xJ").onclick = e => { e.stopPropagation(); mostra(false); };
+    $("xX").onclick = e => { e.stopPropagation(); mostra(true); };
+    Deck.on("xml", { entra() { mostra(false); } });
+  })();
+
+  // ===== Site x API =====
+  (() => {
+    const zera = () => { $("hS").textContent = "GET /  →  …"; $("hA").textContent = "GET /livro  →  …"; };
+    $("hGo").onclick = e => {
+      e.stopPropagation();
+      $("hS").textContent = "return render_template('livros.html', livros=livros)\n\n<table>\n  <tr><td>1</td><td>Jogador Número 1</td>…</tr>\n  <tr><td>2</td><td>Divergente</td>…</tr>\n  <tr><td>3</td><td>Aurora Rising</td>…</tr>\n</table>\n\n👀 bom para pessoas";
+      $("hA").textContent = "return jsonify(mensagem='Lista de Livros', livros=livros_dic)\n\n{\n  \"mensagem\": \"Lista de Livros\",\n  \"livros\": [\n    {\"id_livro\": 1, \"titulo\": \"Jogador Número 1\", …},\n    {\"id_livro\": 2, \"titulo\": \"Divergente\", …}\n  ]\n}\n🤖 bom para apps e sistemas";
+      [$("hS"), $("hA")].forEach((x, k) => x.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 400, delay: k * 250, fill: "backwards" }));
+      confete(...centro($("hA")));
+    };
+    Deck.on("hxj", { entra: zera });
+  })();
+
+  // ===== Código digitado =====
+  const C1 = [
+    ["from flask import Flask, jsonify, request\nimport fdb\n\napp = Flask(__name__)\n\n", "Imports", "Sai o <code>render_template</code>, entra o <b>jsonify</b>: ele transforma dados do Python em <b>JSON</b>. O <code>request</code> lê o JSON que chega."],
+    ["# Configurações da conexão\nhost = 'localhost'\ndatabase = r'C:\\banco\\livro.FDB'\nuser = 'sysdba'\npassword = 'sysdba'\n\n", "Dados do banco", "Os mesmos das aulas anteriores: o mesmo banco da biblioteca."],
+    ["con = fdb.connect(host=host, database=database, user=user, password=password)\n\n", "Conectar", "Abre a conexão com o Firebird. A tabela LIVROS continua a mesma: ID_LIVRO, TITULO, AUTOR, ANO_PUBLICACAO."],
+    ["if __name__ == '__main__':\n    app.run(debug=True)\n", "Ligar", "Pronto! Agora vamos colocar as rotas da API <b>antes</b> do <code>app.run</code>."]
+  ];
+  const C2 = [
+    ["@app.route('/livro', methods=['GET'])\ndef livro():\n    cur = con.cursor()\n", "A rota GET", "<b>GET /livro</b>: quem chamar recebe a lista de livros."],
+    ["    cur.execute(\"SELECT id_livro, titulo, autor, ano_publicacao FROM livros\")\n    livros = cur.fetchall()\n\n", "SELECT", "O mesmo SELECT da aula 5. <code>fetchall()</code> traz uma lista de <b>tuplas</b>."],
+    ["    livros_dic = []\n    for livro in livros:\n        livros_dic.append({\n            'id_livro': livro[0],\n            'titulo': livro[1],\n            'autor': livro[2],\n            'ano_publicacao': livro[3]\n        })\n\n", "Tupla → dicionário", "Cada tupla vira um <b>dicionário</b> com nome em cada campo. Assim o JSON fica legível: <code>\"titulo\": \"Divergente\"</code>."],
+    ["    return jsonify(mensagem='Lista de Livros', livros=livros_dic)\n\n", "jsonify", "Devolve o JSON: <code>{\"mensagem\": \"Lista de Livros\", \"livros\": [...]}</code>. 🎉"]
+  ];
+  const junta = (...ps) => ps.map(s => s.map(p => p[0]).join("")).join("");
+  const RUN = C1[3][0], C1sem = C1.slice(0, 3);
+  digita("codigo1", "py", C1);
+  digita("codigo2", "py", [...C2, [RUN, "Ligar", "Pronto: a API já <b>lista os livros</b>! Agora é testar no Postman. 🎉"]], junta(C1sem));
+
+  // ===== Tupla -> dicionário =====
+  (() => {
+    const C = ["id_livro", "titulo", "autor", "ano_publicacao"], V = ["2", "'Divergente'", "'Veronica Roth'", "2011"];
+    const E = ["<code>livro[0]</code> vira <b>'id_livro'</b>: agora o número tem nome!", "<code>livro[1]</code> vira <b>'titulo'</b>.", "<code>livro[2]</code> vira <b>'autor'</b>.", "<code>livro[3]</code> vira <b>'ano_publicacao'</b>. Pronto: quem recebe o JSON entende cada campo! 🎉"];
     let i = -1;
     const mostra = () => {
-      document.querySelectorAll("#imp .ln2").forEach(l => l.classList.toggle("on", i >= 0 && +l.dataset.l === P[i][0]));
-      $("iS").textContent = i >= 4 && i <= 5 ? "←" : "→"; $("iS").style.opacity = i === 3 || i === 4 ? 1 : .25;
-      $("iE").innerHTML = i < 0 ? "Clique em ▶ e siga o caminho do código. 🚶" : `<b>${i + 1}.</b> ${P[i][1]}`;
-      if (i === P.length - 1) confete(...centro($("iE")));
+      $("tpA").innerHTML = "# o que o fetchall() traz\nlivro = (" + V.map((v, k) => `<span class="${k === i ? "on" : ""}">${v}</span>`).join(", ") + ")\n\nlivro[0]  livro[1]  …\n🤔 quem lê não sabe\no que é cada um";
+      $("tpB").innerHTML = "# o que vai no JSON\n{\n" + C.map((c, k) => k <= i ? `  <span class="${k === i ? "on" : ""}">'${c}': ${V[k]}</span>` : "  …").join(",\n") + "\n}";
+      $("tpE").innerHTML = i < 0 ? "Clique em ▶ para dar um <b>nome</b> a cada posição da tupla." : E[i];
+      $("tpGo").textContent = i >= 3 ? "✓ pronto!" : "▶ transformar o próximo campo";
+      if (i === 3) confete(...centro($("tpB")));
     };
-    $("iB").onclick = e => { e.stopPropagation(); i = i >= P.length - 1 ? -1 : i + 1; mostra(); };
-    $("iA").onclick = e => { e.stopPropagation(); if (i > -1) { i--; mostra(); } };
-    Deck.on("imp", { entra() { i = -1; mostra(); } });
+    $("tpGo").onclick = e => { e.stopPropagation(); if (i < 3) { i++; mostra(); } };
+    $("tpR").onclick = e => { e.stopPropagation(); i = -1; mostra(); };
+    Deck.on("tupla", { entra() { i = -1; mostra(); } });
   })();
 
-  // ===== jogo =====
-  (() => {
-    const R = [["DB_PASSWORD = 'sysdba'", "config", "Configuração do banco vai no <b>config.py</b>."], ["@app.route('/livros', methods=['POST'])\ndef criar_livro():", "view", "Rota é no <b>view.py</b>."], ["def listar_livros():\n    cur.execute(\"SELECT id_livro, titulo, autor, ano_publicacao FROM livros\")", "models", "Função que fala com o banco: <b>models.py</b>."], ["from view import *\napp.run(host='0.0.0.0', port=5000)", "main", "Quem liga tudo é o <b>main.py</b>."], ["return jsonify({\"error\": \"Livro não encontrado\"}), 404", "view", "Resposta da rota: <b>view.py</b>."], ["SECRET_KEY = 'your_secret_key'", "config", "Chave secreta: <b>config.py</b>."]];
-    let i = 0, ac = 0, errou = false, trava = false;
-    const bts = document.querySelectorAll("#jogo .ops button");
-    const mostra = () => {
-      trava = false; errou = false; bts.forEach(b => b.className = "");
-      if (i >= R.length) { $("jP").innerHTML = `<small>resultado</small>🏆 ${ac}/${R.length} de primeira!`; $("jF").innerHTML = "Você já sabe organizar um projeto em MVC."; confete(...centro($("jP"))); return; }
-      $("jP").innerHTML = `<small>código ${i + 1}/${R.length}</small>${esc(R[i][0])}`; $("jF").innerHTML = "";
-    };
-    bts.forEach(b => b.onclick = e => {
-      e.stopPropagation(); if (trava || i >= R.length) return;
-      if (b.dataset.a === R[i][1]) { trava = true; if (!errou) ac++; b.className = "ok"; $("jF").innerHTML = "✅ " + R[i][2]; confete(...centro(b)); i++; setTimeout(mostra, 1600); }
-      else { errou = true; b.className = "x"; $("jF").innerHTML = "❌ Pense: é configuração, rota, dado ou o que liga tudo?"; }
-    });
-    Deck.on("jogo", { entra() { i = 0; ac = 0; mostra(); } });
-  })();
-
-  // ===== prós e contras =====
-  document.querySelectorAll("#pros .vira").forEach(v => v.onclick = e => { e.stopPropagation(); v.classList.toggle("on"); });
-  Deck.on("pros", { entra() { document.querySelectorAll("#pros .vira").forEach(v => v.classList.remove("on")); } });
+  postman("sim", ["GET"]);
 
   quizFinal([
-    ["O que significa MVC?", ["Model, View, Controller", "Main, View, Config", "Model, Value, Code", "Menu, Vídeo, Cor"], 0],
-    ["Onde ficam os dados de conexão do banco?", ["view.py", "config.py", "models.py", "styles.css"], 1],
-    ["Qual linha faz o main.py conhecer as rotas?", ["import fdb", "from view import *", "app.run()", "class Livro:"], 1],
-    ["O view.py pega o app e a con de onde?", ["Do config.py", "Do models.py", "Do main.py", "Do Postman"], 2],
-    ["Onde fica a função listar_livros(), que faz o SELECT?", ["config.py", "main.py", "models.py", "view.py"], 2]
-  ], "Perfeito! Você organizou a biblioteca em MVC 🎓");
+    ["O que é uma API?", ["Um tipo de computador", "O 'cardápio' de pedidos que um sistema atende", "Uma linguagem de programação", "Um navegador"], 1],
+    ["Qual URL segue o REST?", ["/listarProdutos", "/Produtos_Todos", "/produtos", "/pegar?produtos"], 2],
+    ["Em /livros/<int:id>, o que é o id?", ["Um número que vem na URL", "A senha", "O método HTTP", "O nome do arquivo"], 0],
+    ["Não achei o livro. Qual status devolver?", ["200", "201", "404", "500"], 2],
+    ["Quem transforma os dados do Python em JSON no Flask?", ["render_template", "print", "jsonify", "fetchall"], 2]
+  ], "Perfeito! Você já pensa como dev de API 🏆");
 </script>
+<!-- VIVO:js -->
+<script src="deck/lab.js?v=3"></script>
+<script>
+depura("lab", "@app.route('/livro', methods=['GET'])\ndef livro():\n    cur = con.cursor()\n    cur.execute(\"SELECT id_livro, titulo, autor, ano_publicacao FROM livros\")\n    livros = cur.fetchall()\n\n    livros_dic = []\n    for livro in livros:\n        livros_dic.append({\n            'id_livro': livro[0],\n            'titulo': livro[1],\n            'autor': livro[2],\n            'ano_publicacao': livro[3]\n        })\n\n    return jsonify(mensagem='Lista de Livros', livros=livros_dic)", [{"nome": "✅ GET /livro", "pedido": "GET /livro   (Send no Postman)", "passos": [{"l": 1, "t": "O Postman mandou <b>GET /livro<\/b>. O Flask acha esta rota, que aceita GET."}, {"l": 3, "t": "Abre o cursor.", "v": {"cur": "(aberto)"}}, {"l": 4, "t": "O mesmo SELECT da aula 5: lê <b>todos<\/b> os livros.", "sql": "SELECT id_livro, titulo, autor, ano_publicacao FROM livros"}, {"l": 5, "t": "<code>fetchall()<\/code> traz uma lista de <b>tuplas<\/b>: só valores, sem nomes.", "v": {"livros": "[(1, 'Jogador Número 1', 'Ernest Cline', 2011), (2, 'Divergente', 'Veronica Roth', 2011), (3, 'Aurora Rising', ...)]"}}, {"l": 7, "t": "Cria uma lista <b>vazia<\/b> que vai receber os dicionários.", "v": {"livros_dic": "[]"}}, {"l": 8, "t": "1ª volta do <code>for<\/code>: <code>livro<\/code> é a tupla do livro 1.", "v": {"livro": "(1, 'Jogador Número 1', 'Ernest Cline', 2011)"}, "db": {"op": "ver", "id": 1}}, {"l": 9, "t": "Transforma a tupla num <b>dicionário<\/b>: <code>livro[0]<\/code> vira <code>'id_livro'<\/code>, <code>livro[1]<\/code> vira <code>'titulo'<\/code>… e guarda na lista.", "v": {"livros_dic": "[{'id_livro': 1, 'titulo': 'Jogador Número 1', ...}]"}, "db": {"op": "ver", "id": 1}}, {"l": 8, "t": "2ª volta: agora <code>livro<\/code> é o livro 2.", "v": {"livro": "(2, 'Divergente', 'Veronica Roth', 2011)"}, "db": {"op": "ver", "id": 2}}, {"l": 9, "t": "Mais um dicionário na lista.", "v": {"livros_dic": "[{... 'Jogador Número 1' ...}, {... 'Divergente' ...}]"}, "db": {"op": "ver", "id": 2}}, {"l": 8, "t": "3ª e última volta: livro 3.", "v": {"livro": "(3, 'Aurora Rising', 'Amie Kaufman e Jay Kristoff', 2019)"}, "db": {"op": "ver", "id": 3}}, {"l": 9, "t": "Lista completa! Acabaram as tuplas, o <code>for<\/code> termina.", "v": {"livros_dic": "[{...}, {...}, {... 'Aurora Rising' ...}]  ← 3 dicts"}, "db": {"op": "ver", "id": 3}}, {"l": 16, "t": "O <b>jsonify<\/b> transforma tudo em JSON e devolve com status <b>200<\/b>. É isso que aparece no Postman! 🎉", "fim": {"st": "200 OK", "json": {"livros": [{"id_livro": 1, "titulo": "Jogador Número 1", "autor": "Ernest Cline", "ano_publicacao": 2011}, "… +2 livros"], "mensagem": "Lista de Livros"}}}]}, {"nome": "⛔ POST /livro", "pedido": "POST /livro   (método errado)", "passos": [{"l": 1, "t": "A rota <code>/livro<\/code> existe, mas o <code>methods=['GET']<\/code> só deixa entrar <b>GET<\/b>. O Flask nem roda a função: responde <b>405<\/b> sozinho.", "fim": {"st": "405 METHOD NOT ALLOWED", "html": "🚫 <b>Method Not Allowed<\/b>: The method is not allowed for the requested URL."}}]}]);
+erros("erros", [["esquecer o jsonify no import", "from flask import Flask, request   ⟵\n...\nreturn jsonify(mensagem='Lista de Livros', livros=livros_dic)", "NameError: name 'jsonify' is not defined", "Usou? Importou! O <code>jsonify<\/code> vem do <code>flask<\/code>."], ["trocar o índice da tupla", "'id_livro': livro[0],\n'titulo': livro[0],   ⟵", "<span class='y'>{\"id_livro\": 1, \"titulo\": 1, ...}<\/span>  😵", "A tupla segue a ordem do SELECT: 0 = id, 1 = título, 2 = autor, 3 = ano."], ["devolver as tuplas direto", "return jsonify(mensagem='Lista de Livros', livros=livros)   ⟵", "<span class='y'>\"livros\": [[1, \"Jogador Número 1\", \"Ernest Cline\", 2011], ...]<\/span>", "Funciona, mas o JSON vem <b>sem nomes<\/b>: quem usa a API não sabe o que é cada número. Por isso montamos os dicionários."], ["chamar /livros no Postman", "# no Postman:\nGET http://127.0.0.1:5000/livros   ⟵", "404 NOT FOUND", "A rota de listar é <code>/livro<\/code> (singular). Um <b>s<\/b> a mais e o endereço já é outro!"]]);
+completa("compl", "@app.route('/livro', methods=[⟦0⟧])\ndef livro():\n    cur = con.cursor()\n    cur.execute(\"SELECT id_livro, titulo, autor, ano_publicacao FROM livros\")\n    livros = cur.⟦1⟧\n    livros_dic = []\n    for livro in livros:\n        livros_dic.append({\n            'id_livro': livro[0],\n            'titulo': livro[⟦2⟧],\n            ...\n        })\n    return ⟦3⟧(mensagem='Lista de Livros', livros=⟦4⟧)\n", [[["'POST'", "'LISTAR'", "'GET'"], 2], [["commit()", "fetchall()", "fetchone()"], 1], [["1", "0", "'titulo'"], 0], [["render_template", "print", "jsonify"], 2], [["livro", "livros_dic", "livros"], 1]]);
+</script>
+<!-- /VIVO:js -->
 </body>
 </html>

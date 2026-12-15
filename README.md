@@ -1,4 +1,4 @@
-# Aula 10 — MVC (Flask + Firebird)
+# Aula 10 — Programação Web Back-end
 
 Programação Web Back-end · prof.ª Lais Ribeiro Sinatra · DEV CODE
 
