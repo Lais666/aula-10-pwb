@@ -24,8 +24,7 @@
   pedem("capa", "cpS", [[50, 40], [50, 220], [40, 400]], [440, 200]); pedem("impacto", "imS", [[120, 120], [380, 120], [640, 120]], [1130, 100]);
 
   quizCena("revisao", (c, x) => { x.innerHTML = `<div class="mesa">${icz([["🐍", "Flask"], ["🧍", "pessoa"]])}</div>`; }, async (r, x) => { const [a, b] = todos(".icz", x); await r.voa(pac("📄 página HTML", "volta"), a, b, { dur: 1100, arco: 50 }); pula(b); });
-  cena("roteiro", async c => { const L = [["Web Service", "Um balcão para programas.", "🛎️"], ["REST", "As regras combinadas.", "📜"], ["URLs", "As do bem e as do mal.", "😇"], ["GET /livro", "A nossa primeira API!", "🔌"]]; $("rcS").innerHTML = ""; await c.espera(400);
-    for (const [i, [t, d, e]] of L.entries()) { $("rcS").insertAdjacentHTML("beforeend", `<div class="rec"><div>${e}</div><h3></h3><p>${d}</p></div>`); const p = $("rcS").lastChild; p.animate([{ transform: "translateY(-600px) rotate(14deg)" }, { transform: `rotate(${i % 2 ? 1.2 : -1.2}deg)` }], { duration: 600, easing: "cubic-bezier(.3,1.3,.5,1)", fill: "forwards" }); await c.espera(350); await c.digita(um("h3", p), t, { simples: true, vel: 40 }); } });
+  Roteiro([["Web Service", "Um balcão para programas.", "webservice"], ["REST", "As regras combinadas.", "rest"], ["URLs", "As do bem e as do mal.", "urls"], ["GET /livro", "A nossa primeira API!", "getlivro"]]);
 
   /* ===== o balcão ===== */
   passos("ws", async (c, p) => { const r = c.nova(), X = $("wsC"), bala = (t, x, y) => { um(".bala", X)?.remove(); if (t) X.insertAdjacentHTML("beforeend", `<div class="bala" style="left:${x}px;top:${y}px">${t}</div>`); };
